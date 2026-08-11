@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa - poprawione zwijanie</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%; height:100%; overflow:hidden}
+  body{font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display:flex; height:100vh; width:100%; background:#fff}
+  #map{flex:1 1 auto; height:100vh; min-width:0; z-index:1}
+  .leaflet-top.leaflet-left{top:12px; left:12px}
+  .leaflet-control-zoom{margin:0!important; box-shadow:0 1px 6px rgba(0,0,0,0.25)!important}
+  #sidebar{width:330px; min-width:300px; background:#fff; border-left:1px solid #e2e8f0; overflow-y:auto; display:flex; flex-direction:column; flex-shrink:0; margin-left:20px; z-index:2}
+  .header{padding:14px 16px; border-bottom:1px solid #e2e8f0}
+  .header h1{font-size:14px; font-weight:800}
+  .header p{font-size:11px; color:#64748b; margin-top:2px}
+  .content{padding:10px; flex:1; overflow-y:auto}
+  .woj-item{margin-bottom:6px}
+  .woj-btn{width:100%; text-align:left; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; cursor:pointer; font-size:12.5px; font-weight:600; transition:all 0.15s}
+  .woj-btn:hover{background:#f8fafc}
+  .woj-btn.active{background:#0f172a; color:#fff; border-color:#0f172a}
+  .woj-btn .left{display:flex; align-items:center; gap:9px}
+  .woj-dot{width:8px; height:8px; border-radius:50%; background:#94a3b8; flex-shrink:0}
+  .woj-btn[data-woj="Lubuskie"] .woj-dot{background:#7c3aed}
+  .woj-btn[data-woj="Łódzkie"] .woj-dot{background:#e11d48}
+  .woj-btn[data-woj="Małopolskie"] .woj-dot{background:#2563eb}
+  .woj-btn[data-woj="Opolskie"] .woj-dot{background:#ca8a04}
+  .woj-btn[data-woj="Podkarpackie"] .woj-dot{background:#16a34a}
+  .woj-btn[data-woj="Podlaskie"] .woj-dot{background:#0891b2}
+  .woj-btn[data-woj="Śląskie"] .woj-dot{background:#dc2626}
+  .woj-btn[data-woj="Świętokrzyskie"] .woj-dot{background:#ea580c}
+  .woj-btn[data-woj="Warmińsko-Mazurskie"] .woj-dot{background:#0e7490}
+  .woj-btn.active .woj-dot{background:#fff !important}
+  .woj-btn .right{display:flex; align-items:center; gap:8px}
+  .badge{font-size:10px; font-weight:700; padding:2px 6px; border-radius:20px; background:#f1f5f9; color:#475569; border:1px solid #e2e8f0}
+  .woj-btn.active .badge{background:rgba(255,255,255,0.15); color:#fff; border-color:rgba(255,255,255,0.2)}
+  .chevron{font-size:13px; transition:transform 0.2s; opacity:0.7}
+  .woj-btn.expanded .chevron{transform:rotate(180deg)}
+  .woj-sublist{display:none; padding:8px 0 4px 0; flex-direction:column; gap:4px}
+  .woj-sublist.open{display:flex}
+  .station-btn{width:100%; text-align:left; display:flex; align-items:center; gap:8px; padding:6px 8px 6px 10px; border:1px solid #e2e8f0; border-radius:8px; background:#fff; cursor:pointer; margin-left:14px; width:calc(100% - 14px); font-size:11px; position:relative}
+  .station-btn:hover{background:#f8fafc}
+  .station-btn.active{background:#0f172a; color:#fff; border-color:#0f172a}
+  .station-num{width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#fff; flex-shrink:0}
+  .footer{padding:10px; border-top:1px solid #e2e8f0; display:flex; flex-direction:column; gap:8px}
+  .btn{padding:8px; border-radius:12px; border:1px solid #e2e8f0; background:#fff; font-size:11px; font-weight:600; cursor:pointer; width:100%}
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:11px; font-weight:600}
+  .switch{position:relative; width:36px; height:20px; background:#cbd5e1; border-radius:10px; cursor:pointer; transition:0.2s}
+  .switch.on{background:#0f172a}
+  .switch-dot{position:absolute; top:2px; left:2px; width:16px; height:16px; background:#fff; border-radius:50%; transition:0.2s}
+  .switch.on .switch-dot{transform:translateX(16px)}
+  @media(max-width:768px){body{flex-direction:column} #map{height:65vh; flex:none} #sidebar{width:100%; margin-left:0; height:35vh}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="sidebar">
+  <div class="header"><h1>Granice zniżek dla HDK.<br>Spis województw:</h1><p></div>
+  <div class="content" id="woj-list"></div>
+  <div class="footer">
+    <div class="toggle-row"><span>Warstwa RailMaps</span><div class="switch" id="railToggle" onclick="toggleRailMaps()"><div class="switch-dot"></div></div></div>
+    <button class="btn" onclick="showAll()">Pokaż całość</button>
+  </div>
+</div>
+<script>
+const FORCED_WOJ = "";
+
+const lubuskieStations = [
+  {name:"Stare Bielice", lat:52.848333, lng:15.920833, color:"#e11d48"},
+  {name:"Drawiny", lat:52.9032, lng:15.9633, color:"#e11d48"},
+  {name:"Krzyż Wlkp.", lat:52.8769, lng:16.0056, color:"#6b7280"},
+  {name:"Dobiegniew", lat:52.9708, lng:15.7583, color:"#e11d48"},
+  {name:"Kostrzyn nad Odrą", lat:52.5895, lng:14.6451, color:"#ca8a04"},
+  {name:"Zbąszynek", lat:52.2423, lng:15.8157, color:"#2563eb"},
+  {name:"Bytom Odrzański", lat:51.7308, lng:15.8233, color:"#2563eb"},
+  {name:"Leszno Górne", lat:51.4756, lng:15.6142, color:"#ea580c"},
+  {name:"Iłowa Żagańska", lat:51.5018, lng:15.2033, color:"#ea580c"},
+  {name:"Węgliniec", lat:51.2904, lng:15.2236, color:"#6b7280"},
+  {name:"Zgorzelec", lat:51.1497, lng:15.0084, color:"#ea580c"},
+  {name:"Zasieki", lat:51.7353, lng:14.6692, color:"#ca8a04"},
+  {name:"Gubin", lat:51.9488, lng:14.7406, color:"#ca8a04"},
+  {name:"Słubice", lat:52.3506, lng:14.5595, color:"#ca8a04"},
+];
+const lodzkieStations = [
+  {name:"Bobry", lat:51.027472, lng:19.403944, color:"#e11d48"},
+  {name:"Petrykozy", lat:51.295833, lng:20.363333, color:"#e11d48"},
+  {name:"Opoczno Południe", lat:51.360556, lng:20.234167, color:"#e11d48"},
+  {name:"Ostrowy", lat:52.299444, lng:19.191667, color:"#e11d48"},
+  {name:"Skalmierz", lat:51.704722, lng:18.416389, color:"#e11d48"},
+  {name:"Dzietrzniki", lat:51.108611, lng:18.614444, color:"#e11d48"},
+];
+
+
+const malopolskieKML = [
+  {name:"Tarnów", lat:50.005278, lng:20.975278, color:"#2563eb", carrier:"KMŁ"},
+  {name:"Krynica-Zdrój", lat:49.41, lng:20.9575, color:"#2563eb", carrier:"KMŁ"},
+  {name:"Jasło", lat:49.7375, lng:21.471111, color:"#2563eb", carrier:"KMŁ"},
+  {name:"Wieliczka Rynek-Kopalnia", lat:49.985294, lng:20.057517, color:"#2563eb", carrier:"KMŁ"},
+  {name:"Sędziszów", lat:50.565381, lng:20.053997, color:"#2563eb", carrier:"KMŁ"},
+  {name:"Zakopane", lat:49.301111, lng:19.962778, color:"#2563eb", carrier:"KMŁ"},
+  {name:"Oświęcim", lat:50.041667, lng:19.200556, color:"#2563eb", carrier:"KMŁ"},
+  {name:"Kraków Lotnisko", lat:50.071056, lng:19.802139, color:"#2563eb", carrier:"KMŁ"},
+];
+const malopolskiePOLREGIO = [
+  {name:"Wałki", lat:50.050303, lng:21.142506, color:"#16a34a", carrier:"POLREGIO"},
+  {name:"Jasło", lat:49.7375, lng:21.471111, color:"#16a34a", carrier:"POLREGIO"},
+  {name:"Hucisko", lat:49.689444, lng:19.4075, color:"#16a34a", carrier:"POLREGIO"},
+  {name:"Kęty Podlesie", lat:49.878056, lng:19.196944, color:"#16a34a", carrier:"POLREGIO"},
+  {name:"Czechowice-Dziedzice", lat:49.914894, lng:19.005244, color:"#16a34a", carrier:"POLREGIO"},
+  {name:"Jaworzno Szczakowa", lat:50.246389, lng:19.297222, color:"#16a34a", carrier:"POLREGIO"},
+  {name:"Bukowno Przymiarki", lat:50.275278, lng:19.410556, color:"#16a34a", carrier:"POLREGIO"},
+  {name:"Sędziszów", lat:50.565381, lng:20.053997, color:"#16a34a", carrier:"POLREGIO"},
+];
+const malopolskieStations = [...malopolskieKML, ...malopolskiePOLREGIO];
+// dedup for map markers (unique by name+lat)
+const malopolskieUniqueForMap = [];
+const seen = new Set();
+malopolskieStations.forEach(s=>{
+  const key = s.name+'_'+s.lat;
+  if(!seen.has(key)){ seen.add(key); malopolskieUniqueForMap.push(s); }
+});
+
+// Trasy Małopolskie - przerywane linie
+const trasyMalopolska = {
+  "krakow-sedziszow": {
+    name: "Kraków Główny → Sędziszów",
+    color: "#7c3aed",
+    dash: "10,8",
+    coords: [
+      [50.0685, 19.9478], // Kraków Główny
+      [50.102, 19.979], // Kraków Batowice
+      [50.184, 20.015], // Słomniki Miasto
+      [50.242, 20.088], // Słomniki
+      [50.356, 20.032], // Miechów
+      [50.458, 20.04], // Kozłów
+      [50.565381, 20.053997] // Sędziszów
+    ]
+  },
+  "krakow-jaslo": {
+    name: "Kraków Główny → Jasło",
+    color: "#e11d48",
+    dash: "8,10",
+    coords: [
+      [50.0685, 19.9478], // Kraków Główny
+      [50.034, 19.972], // Kraków Płaszów
+      [49.968, 20.43], // Bochnia
+      [49.965, 20.61], // Brzesko Okocim
+      [50.005278, 20.975278], // Tarnów
+      [49.895, 21.05], // Tuchów
+      [49.836, 20.959], // Gromnik
+      [49.732, 21.262], // Biecz
+      [49.7375, 21.471111] // Jasło
+    ]
+  },
+  "krakow-czechowice": {
+    name: "Kraków Główny → Czechowice-Dziedzice",
+    color: "#ea580c",
+    dash: "6,6",
+    coords: [
+      [50.0685, 19.9478], // Kraków Główny
+      [49.973, 19.828], // Skawina
+      [49.872, 19.68], // Kalwaria Zebrzydowska
+      [49.883, 19.492], // Wadowice
+      [49.854, 19.339], // Andrychów
+      [49.880, 19.224], // Kęty
+      [49.878056, 19.196944], // Kęty Podlesie
+      [49.914894, 19.005244] // Czechowice-Dziedzice
+    ]
+  },
+  "krakow-jaworzno": {
+    name: "Kraków Główny → Jaworzno Szczakowa",
+    color: "#0891b2",
+    dash: "12,6",
+    coords: [
+      [50.0685, 19.9478], // Kraków Główny
+      [50.084, 19.85], // Kraków Mydlniki
+      [50.133, 19.624], // Krzeszowice
+      [50.159, 19.47], // Trzebinia
+      [50.198, 19.44], // Chrzanów
+      [50.275278, 19.410556], // Bukowno Przymiarki
+      [50.246389, 19.297222] // Jaworzno Szczakowa
+    ]
+  }
+};
+
+
+const opolskieStations = [
+  {name:"Paczków", lat:50.478344, lng:17.010856, color:"#ca8a04"},
+  {name:"Lipki", lat:50.898069, lng:17.372517, color:"#ca8a04"},
+  {name:"Borucice", lat:50.981642, lng:17.557869, color:"#ca8a04"},
+  {name:"Wilków Namysłowski", lat:51.094167, lng:17.658611, color:"#ca8a04"},
+  {name:"Kostów", lat:51.165146, lng:18.147316, color:"#ca8a04"},
+  {name:"Sowczyce", lat:50.845833, lng:18.500833, color:"#ca8a04"},
+  {name:"Pludry", lat:50.664722, lng:18.471111, color:"#ca8a04"},
+  {name:"Błotnica Strzelecka", lat:50.48375, lng:18.404222, color:"#ca8a04"},
+  {name:"Sławięcice", lat:50.351667, lng:18.314444, color:"#ca8a04"},
+  {name:"Dziergowice", lat:50.242778, lng:18.3, color:"#ca8a04"},
+  {name:"Jaworzno koło Wielunia", lat:51.014444, lng:18.652222, color:"#ca8a04"},
+  {name:"Janinów", lat:51.056111, lng:18.604722, color:"#ca8a04"},
+];
+
+
+const trasyOpolskie = {
+  "janinow-jaworzno": {
+    name: "Janinów → Jaworzno k. Wielunia (opolskie, koło Krzepic)",
+    color: "#ca8a04",
+    dash: "10,6",
+    coords: [
+      [51.056111, 18.604722], // Janinów
+      [51.035, 18.628], // środek trasy
+      [51.014444, 18.652222] // Jaworzno koło Wielunia - opolskie
+    ]
+  }
+};
+
+
+const podkarpackieStations = [
+  {name:"Czarna Tarnowska", lat:50.060278, lng:21.248611, color:"#16a34a"},
+  {name:"Werchrata", lat:50.248278, lng:23.486028, color:"#16a34a"},
+  {name:"Zaklików", lat:50.768611, lng:22.113889, color:"#16a34a"},
+  {name:"Siepietnica", lat:49.755017, lng:21.298056, color:"#16a34a"},
+  {name:"Tarnobrzeg Wielowieś", lat:50.625278, lng:21.758889, color:"#16a34a"},
+];
+
+const trasyPodkarpackie = {
+  "czarna-tarnow": {
+    name: "Czarna Tarnowska → Tarnów",
+    color: "#16a34a",
+    dash: "8,8",
+    coords: [
+      [50.060278, 21.248611], // Czarna Tarnowska
+      [50.035, 21.12], // pośredni
+      [50.005278, 20.975278] // Tarnów
+    ]
+  },
+  "siepietnica-gorlice": {
+    name: "Siepietnica → Gorlice",
+    color: "#ea580c",
+    dash: "10,6",
+    coords: [
+      [49.755017, 21.298056], // Siepietnica
+      [49.71, 21.22], // Biecz okolice
+      [49.664444, 21.162522] // Gorlice
+    ]
+  },
+  "tarnobrzeg-sandomierz": {
+    name: "Tarnobrzeg Wielowieś → Sandomierz",
+    color: "#2563eb",
+    dash: "6,8",
+    coords: [
+      [50.625278, 21.758889], // Tarnobrzeg Wielowieś
+      [50.64, 21.76], // środek
+      [50.660278, 21.765278] // Sandomierz
+    ]
+  }
+};
+
+
+
+const swietokrzyskieStations = [
+  {name:"Sandomierz", lat:50.660278, lng:21.765278, color:"#ea580c"},
+  {name:"Skarżysko-Kamienna", lat:51.115833, lng:20.881667, color:"#ea580c"},
+  {name:"Busko-Zdrój", lat:50.461683, lng:20.685833, color:"#ea580c"},
+  {name:"Petrykozy", lat:51.295833, lng:20.363333, color:"#ea580c"},
+  {name:"Klimontów", lat:50.525636, lng:20.030317, color:"#ea580c"},
+  {name:"Lipowe Pole", lat:51.155278, lng:20.901111, color:"#ea580c"},
+  {name:"Żelisławice", lat:50.803889, lng:19.859444, color:"#ea580c"},
+  {name:"Włoszczowa Północ", lat:50.853056, lng:19.944722, color:"#ea580c"},
+];
+
+const trasySwietokrzyskie = {
+  "wloszczowa-opoczno": {
+    name: "Włoszczowa Północ → Opoczno Południe",
+    color: "#ea580c",
+    dash: "10,8",
+    coords: [
+      [50.853056, 19.944722], // Włoszczowa Północ
+      [50.95, 20.00], // pośredni
+      [51.10, 20.10], // pośredni
+      [51.360556, 20.234167] // Opoczno Południe
+    ]
+  }
+};
+
+
+const warminskoStations = [
+  {name:"Działdowo", lat:53.237778, lng:20.1675, color:"#0e7490"},
+  {name:"Ostrowite koło Jabłonowa", lat:53.433956, lng:19.268087, color:"#0e7490"},
+  {name:"Susz", lat:53.710842, lng:19.329458, color:"#0e7490"},
+  {name:"Elbląg", lat:54.150278, lng:19.42, color:"#0e7490"},
+  {name:"Ełk", lat:53.825692, lng:22.361114, color:"#0e7490"},
+  {name:"Wielbark", lat:53.398611, lng:20.952778, color:"#0e7490"},
+  {name:"Chorzele", lat:53.279778, lng:20.942167, color:"#0e7490"},
+];
+
+const trasyWarminsko = {
+  "wielbark-chorzele": {
+    name: "Wielbark → Chorzele",
+    color: "#0e7490",
+    dash: "8,10",
+    coords: [
+      [53.398611, 20.952778], // Wielbark
+      [53.34, 20.95], // pośredni
+      [53.279778, 20.942167] // Chorzele
+    ]
+  }
+};
+
+
+const podlaskieStations = [
+  {name:"Grajewo", lat:53.651028, lng:22.446917, color:"#0891b2"},
+  {name:"Czyżew", lat:52.799778, lng:22.342139, color:"#0891b2"},
+  {name:"Siemiatycze", lat:52.390242, lng:22.942931, color:"#0891b2"},
+  {name:"Śniadowo", lat:53.043861, lng:21.989472, color:"#0891b2"},
+  {name:"Małkinia", lat:52.694722, lng:22.034722, color:"#0891b2"},
+  {name:"Siedlce", lat:52.161667, lng:22.2725, color:"#0891b2"},
+  {name:"Ostrołęka", lat:53.055833, lng:21.6175, color:"#0891b2"},
+];
+
+const trasyPodlaskie = {
+  "grajewo-elk": {
+    name: "Grajewo → Ełk",
+    color: "#0891b2",
+    dash: "8,8",
+    coords: [
+      [53.651028, 22.446917], // Grajewo
+      [53.73, 22.40], // pośredni
+      [53.825692, 22.361114] // Ełk
+    ]
+  },
+  "czyzew-malkinia": {
+    name: "Czyżew → Małkinia",
+    color: "#16a34a",
+    dash: "10,6",
+    coords: [
+      [52.799778, 22.342139], // Czyżew
+      [52.75, 22.20],
+      [52.694722, 22.034722] // Małkinia
+    ]
+  },
+  "siemiatycze-siedlce": {
+    name: "Siemiatycze → Siedlce",
+    color: "#e11d48",
+    dash: "6,8",
+    coords: [
+      [52.390242, 22.942931], // Siemiatycze
+      [52.28, 22.60],
+      [52.161667, 22.2725] // Siedlce
+    ]
+  },
+  "sniadowo-ostroleka": {
+    name: "Śniadowo → Ostrołęka",
+    color: "#ca8a04",
+    dash: "12,6",
+    coords: [
+      [53.043861, 21.989472], // Śniadowo
+      [53.05, 21.80],
+      [53.055833, 21.6175] // Ostrołęka
+    ]
+  }
+};
+
+
+const slaskieStations = [
+  {name:"Częstochowa", lat:50.808728, lng:19.119292, color:"#dc2626"},
+  {name:"Chorzew Siemkowice", lat:51.210556, lng:18.941111, color:"#dc2626"},
+  {name:"Lubliniec", lat:50.672778, lng:18.691111, color:"#dc2626"},
+  {name:"Gliwice", lat:50.301389, lng:18.677222, color:"#dc2626"},
+  {name:"Nędza", lat:50.156667, lng:18.291667, color:"#dc2626"},
+  {name:"Chałupki", lat:49.925556, lng:18.311667, color:"#dc2626"},
+  {name:"Cieszyn", lat:49.7509, lng:18.637247, color:"#dc2626"},
+  {name:"Wisła Głębce", lat:49.621658, lng:18.875156, color:"#dc2626"},
+  {name:"Zwardoń", lat:49.504444, lng:18.977778, color:"#dc2626"},
+  {name:"Oświęcim", lat:50.041667, lng:19.200556, color:"#dc2626"},
+  {name:"Zawiercie", lat:50.480833, lng:19.423056, color:"#dc2626"},
+  {name:"Sosnowiec Główny", lat:50.278611, lng:19.125556, color:"#dc2626"},
+];
+
+const slaskieExtraStations = [
+  {name:"Katowice", lat:50.257639, lng:19.017222, color:"#dc2626"},
+  {name:"Kraków Płaszów", lat:50.035, lng:19.974722, color:"#dc2626"},
+  {name:"Bielsko-Biała", lat:49.829739, lng:19.044897, color:"#dc2626"},
+  {name:"Zakopane", lat:49.301111, lng:19.962778, color:"#dc2626"},
+  {name:"Trzebinia", lat:50.159, lng:19.47, color:"#dc2626"},
+  {name:"Kalwaria Zebrzydowska Lanckorona", lat:49.871111, lng:19.688611, color:"#dc2626"},
+  {name:"Kłobuck", lat:50.907778, lng:18.923611, color:"#dc2626"},
+  {name:"Krzeszowice", lat:50.130815, lng:19.635237, color:"#dc2626"},
+];
+
+const trasySlaskie = {
+  "katowice-krakowplaszow": {
+    name: "Katowice → Kraków Płaszów",
+    color: "#dc2626",
+    dash: "8,8",
+    coords: [
+      [50.257639, 19.017222], // Katowice
+      [50.20, 19.25], // Mysłowice / Jaworzno Szczakowa
+      [50.159, 19.47], // Trzebinia
+      [50.130815, 19.635237], // Krzeszowice
+      [50.08, 19.80], // Zabierzów
+      [50.035, 19.974722] // Kraków Płaszów
+    ]
+  },
+  "bielsko-zakopane": {
+    name: "Bielsko-Biała → Kalwaria Zebrzydowska Lanckorona → Zakopane",
+    color: "#ea580c",
+    dash: "10,6",
+    coords: [
+      [49.829739, 19.044897], // Bielsko-Biała
+      [49.871111, 19.688611], // Kalwaria Zebrzydowska Lanckorona
+      [49.70, 19.75],
+      [49.301111, 19.962778] // Zakopane
+    ]
+  },
+  "trzebinia-krakowplaszow": {
+    name: "Trzebinia → Kraków Płaszów",
+    color: "#2563eb",
+    dash: "6,8",
+    coords: [
+      [50.159, 19.47], // Trzebinia
+      [50.130815, 19.635237], // Krzeszowice
+      [50.035, 19.974722] // Kraków Płaszów
+    ]
+  },
+  "kalwaria-zakopane": {
+    name: "Kalwaria Zebrzydowska Lanckorona → Zakopane",
+    color: "#16a34a",
+    dash: "12,6",
+    coords: [
+      [49.871111, 19.688611], // Kalwaria
+      [49.70, 19.75],
+      [49.50, 19.85],
+      [49.301111, 19.962778] // Zakopane
+    ]
+  },
+  "klobuck-chorzew": {
+    name: "Kłobuck → Chorzew Siemkowice",
+    color: "#dc2626",
+    dash: "8,8",
+    coords: [
+      [50.907778, 18.923611], // Kłobuck
+      [51.05, 18.93],
+      [51.210556, 18.941111] // Chorzew Siemkowice
+    ]
+  }
+};
+
+const stationsByWoj = {
+  "Lubuskie": lubuskieStations,
+  "Łódzkie": lodzkieStations,
+  "Małopolskie": malopolskieUniqueForMap,
+  "Opolskie": opolskieStations,
+  "Podkarpackie": podkarpackieStations,
+  "Świętokrzyskie": swietokrzyskieStations,
+  "Warmińsko-Mazurskie": warminskoStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Warmińsko-Mazurskie": warminskoStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Świętokrzyskie": swietokrzyskieStations,
+  "Warmińsko-Mazurskie": warminskoStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Warmińsko-Mazurskie": warminskoStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations
+};
+const stationsByWojFull = {
+  "Opolskie": opolskieStations,
+  "Podkarpackie": podkarpackieStations,
+  "Świętokrzyskie": swietokrzyskieStations,
+  "Warmińsko-Mazurskie": warminskoStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Warmińsko-Mazurskie": warminskoStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Świętokrzyskie": swietokrzyskieStations,
+  "Warmińsko-Mazurskie": warminskoStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Warmińsko-Mazurskie": warminskoStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Podlaskie": podlaskieStations,
+  "Śląskie": slaskieStations,
+  "ŚląskieExtra": slaskieExtraStations,
+  "Śląskie": slaskieStations,
+  "Lubuskie": lubuskieStations,
+  "Łódzkie": lodzkieStations,
+  "Małopolskie": {KML: malopolskieKML, POLREGIO: malopolskiePOLREGIO, all: malopolskieStations, unique: malopolskieUniqueForMap}
+};
+
+// dla kompatybilności
+const stations = lubuskieStations;
+
+// === TRASY ŁÓDŹ - WARSZAWA - DOKŁADNE ===
+const trasaLodzWarszawa = [
+  [51.769788, 19.469506], // Łódź Fabryczna
+  [51.7685, 19.522], // Łódź Widzew
+  [51.7536, 19.8129], // Koluszki
+  [51.962, 20.145], // Skierniewice
+  [52.109, 20.623], // Grodzisk Maz.
+  [52.219, 20.965], // Warszawa Zachodnia
+  [52.2285, 21.002], // Warszawa Centralna
+  [52.2512736, 21.0524594] // Warszawa Wschodnia
+];
+
+const trasyWarszawa = {
+  "wschodnia": {
+    name: "Łódź Fabryczna → Warszawa Wschodnia",
+    color: "#e11d48",
+    dash: "8,8",
+    coords: [
+      [51.769788, 19.469506], // Łódź Fabryczna
+      [51.771, 19.490], // Łódź Niciarniana
+      [51.7685, 19.522], // Łódź Widzew
+      [51.758, 19.585], // Łódź Andrzejów Szosa
+      [51.735, 19.658], // Bedoń
+      [51.7536, 19.8129], // Koluszki
+      [51.803, 19.902], // Rogów
+      [51.866, 20.020], // Płyćwia
+      [51.962, 20.145], // Skierniewice
+      [51.985, 20.215], // Skierniewice Rawka
+      [52.027, 20.345], // Radziwiłłów Maz.
+      [52.053, 20.437], // Żyrardów
+      [52.079, 20.532], // Grodzisk Maz.
+      [52.109, 20.623], // Grodzisk Maz.
+      [52.141, 20.725], // Milanówek
+      [52.166, 20.802], // Pruszków
+      [52.186, 20.867], // Piastów
+      [52.219489, 20.965518], // Warszawa Zachodnia
+      [52.2285, 21.002], // Warszawa Centralna
+      [52.234, 21.024], // Warszawa Śródmieście / Powiśle
+      [52.2512736, 21.0524594] // Warszawa Wschodnia
+    ]
+  },
+  "glowna": {
+    name: "Łódź Fabryczna → Warszawa Główna",
+    color: "#2563eb",
+    dash: "12,6",
+    coords: [
+      [51.769788, 19.469506],
+      [51.7685, 19.522],
+      [51.7536, 19.8129],
+      [51.962, 20.145],
+      [52.109, 20.623],
+      [52.219489, 20.965518], // Zachodnia
+      [52.2240456, 20.9808661] // Główna
+    ]
+  },
+  "gdanska": {
+    name: "Łódź Kaliska → Warszawa Gdańska",
+    color: "#16a34a",
+    dash: "6,8",
+    coords: [
+      [51.7549, 19.432], // Łódź Kaliska
+      [51.782, 19.416], // Łódź Żabieniec
+      [51.805, 19.410], // Łódź Radogoszcz
+      [51.855, 19.406], // Zgierz
+      [51.920, 19.420], // Grotniki
+      [52.020, 19.600], // Ozorków
+      [52.060, 19.780], // Łęczyca
+      [52.102, 19.945], // Łowicz Główny
+      [52.135, 20.080], // Jackowice
+      [52.180, 20.200], // Bedlno
+      [52.221, 20.244], // Sochaczew
+      [52.196, 20.621], // Błonie
+      [52.211, 20.791], // Ożarów Maz.
+      [52.219489, 20.965518], // Warszawa Zachodnia
+      [52.235, 20.958], // Warszawa Wola
+      [52.245, 20.970], // Warszawa Młynów
+      [52.259096, 20.993134] // Warszawa Gdańska
+    ]
+  }
+};
+
+
+const wojewodztwaData = [
+  {name:"Lubuskie", id:130969},
+  {name:"Łódzkie", id:224458},
+  {name:"Małopolskie", id:224459},
+  {name:"Opolskie", id:224460},
+  {name:"Podkarpackie", id:130957},
+  {name:"Podlaskie", id:224461},
+  {name:"Śląskie", id:224462},
+  {name:"Świętokrzyskie", id:130914},
+  {name:"Warmińsko-Mazurskie", id:223408}
+];
+function slugifyPL(str){return str.toLowerCase().replace(/ą/g,'a').replace(/ć/g,'c').replace(/ę/g,'e').replace(/ł/g,'l').replace(/ń/g,'n').replace(/ó/g,'o').replace(/ś/g,'s').replace(/ź/g,'z').replace(/ż/g,'z').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
+const slugToWoj={}; wojewodztwaData.forEach(w=>{ slugToWoj[slugifyPL(w.name)]=w.name; if(w.name==="Warmińsko-Mazurskie") slugToWoj["warminsko-mazurskie"]=w.name; });
+function getWojFromURL(){ if(typeof FORCED_WOJ!=='undefined'&&FORCED_WOJ.trim()!==""){ const s=slugifyPL(FORCED_WOJ); if(slugToWoj[s]) return slugToWoj[s]; } const p=new URLSearchParams(window.location.search); let r=p.get('woj')||''; if(!r&&window.location.hash) r=window.location.hash.replace(/^#/,''); if(!r) return null; return slugToWoj[slugifyPL(r)]||null; }
+
+const map=L.map('map').setView([51.8, 19.5], 7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM', maxZoom:18}).addTo(map);
+L.control.scale().addTo(map);
+const trasyLubuskie = {
+  "lubuskie-1-3": {
+    name: "Stare Bielice → Krzyż Wlkp. (1-3)",
+    color: "#e11d48",
+    dash: "8,8",
+    coords: [[52.848333,15.920833],[52.8769,16.0056]]
+  },
+  "lubuskie-2-3": {
+    name: "Drawiny → Krzyż Wlkp. (2-3)",
+    color: "#e11d48",
+    dash: "8,8",
+    coords: [[52.9032,15.9633],[52.8769,16.0056]]
+  },
+  "lubuskie-9-10-11": {
+    name: "Iłowa Żagańska → Węgliniec → Zgorzelec (9-10-11)",
+    color: "#ea580c",
+    dash: "10,6",
+    coords: [[51.5018,15.2033],[51.2904,15.2236],[51.1497,15.0084]]
+  }
+};
+const trasyLubuskieLayers = {};
+Object.entries(trasyLubuskie).forEach(([key, tr])=>{
+  const layer = L.polyline(tr.coords, {color: tr.color, weight:4, opacity:0.9, dashArray: tr.dash}).addTo(map);
+  layer.bindPopup(`<b>${tr.name}</b><br><small>linia przerywana - Lubuskie</small>`);
+  trasyLubuskieLayers[key] = layer;
+});
+// Trasy Łódź-Warszawa - 3 warianty
+const trasyLayers = {};
+Object.entries(trasyWarszawa).forEach(([key, tr])=>{
+  const layer = L.polyline(tr.coords, {color: tr.color, weight:5, opacity:0.9, dashArray: tr.dash}).addTo(map);
+  layer.bindPopup(`<b>${tr.name}</b><br><small>${tr.coords.length} punktów trasy</small>`);
+  trasyLayers[key] = layer;
+});
+// Trasy Małopolskie - przerywane
+const trasyMalopolskaLayers = {};
+Object.entries(trasyMalopolska).forEach(([key, tr])=>{
+  const layer = L.polyline(tr.coords, {color: tr.color, weight:4, opacity:0.85, dashArray: tr.dash}).addTo(map);
+  layer.bindPopup(`<b>${tr.name}</b><br><small>${tr.coords.length} punktów • linia przerywana</small>`);
+  trasyMalopolskaLayers[key] = layer;
+});
+// Trasy Opolskie - przerywane
+const trasyOpolskieLayers = {};
+Object.entries(trasyOpolskie).forEach(([key, tr])=>{
+  const layer = L.polyline(tr.coords, {color: tr.color, weight:4, opacity:0.9, dashArray: tr.dash}).addTo(map);
+  layer.bindPopup(`<b>${tr.name}</b><br><small>${tr.coords.length} punktów • linia przerywana</small>`);
+  trasyOpolskieLayers[key] = layer;
+});
+// Trasy Podkarpackie - przerywane (bez ikonek w menu)
+const trasyPodkarpackieLayers = {};
+Object.entries(trasyPodkarpackie).forEach(([key, tr])=>{
+  const layer = L.polyline(tr.coords, {color: tr.color, weight:4, opacity:0.85, dashArray: tr.dash}).addTo(map);
+  layer.bindPopup(`<b>${tr.name}</b><br><small>linia przerywana - Podkarpackie</small>`);
+  trasyPodkarpackieLayers[key] = layer;
+});
+// Trasy Świętokrzyskie - przerywane (bez ikonki w menu, tylko na mapie)
+const trasySwietokrzyskieLayers = {};
+Object.entries(trasySwietokrzyskie).forEach(([key, tr])=>{
+  const layer = L.polyline(tr.coords, {color: tr.color, weight:4, opacity:0.9, dashArray: tr.dash}).addTo(map);
+  layer.bindPopup(`<b>${tr.name}</b><br><small>linia przerywana - Świętokrzyskie • CMK</small>`);
+  trasySwietokrzyskieLayers[key] = layer;
+});
+// Trasy Warmińsko-Mazurskie - przerywane (bez ikonki w menu, ikonki miejscowości na mapie)
+const trasyWarminskoLayers = {};
+Object.entries(trasyWarminsko).forEach(([key, tr])=>{
+  const layer = L.polyline(tr.coords, {color: tr.color, weight:4, opacity:0.9, dashArray: tr.dash}).addTo(map);
+  layer.bindPopup(`<b>${tr.name}</b><br><small>linia przerywana - Warmińsko-Mazurskie</small>`);
+  trasyWarminskoLayers[key] = layer;
+});
+// Trasy Podlaskie - przerywane (bez ikonki w menu, ikonki miejscowości na mapie)
+const trasyPodlaskieLayers = {};
+Object.entries(trasyPodlaskie).forEach(([key, tr])=>{
+  const layer = L.polyline(tr.coords, {color: tr.color, weight:4, opacity:0.9, dashArray: tr.dash}).addTo(map);
+  layer.bindPopup(`<b>${tr.name}</b><br><small>linia przerywana - Podlaskie</small>`);
+  trasyPodlaskieLayers[key] = layer;
+});
+// Trasy Śląskie - przerywane (bez ikonki w menu, ikonki miejscowości na mapie)
+const trasySlaskieLayers = {};
+Object.entries(trasySlaskie).forEach(([key, tr])=>{
+  const layer = L.polyline(tr.coords, {color: tr.color, weight:4, opacity:0.9, dashArray: tr.dash}).addTo(map);
+  layer.bindPopup(`<b>${tr.name}</b><br><small>linia przerywana - Śląskie</small>`);
+  trasySlaskieLayers[key] = layer;
+});
+// Extra stacje Śląskie tylko na mapie (ikonki miejscowości tras)
+const slaskieExtraMarkers = [];
+slaskieExtraStations.forEach((s,i)=>{
+  const label = "S"+(i+1);
+  const icon=L.divIcon({html:`<div style="background:${s.color}; width:22px; height:22px; border-radius:50%; border:2px solid white; box-shadow:0 1px 4px rgba(0,0,0,0.3); display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:9px;">${label}</div>`, iconSize:[22,22], iconAnchor:[11,11]});
+  const m=L.marker([s.lat,s.lng],{icon}).addTo(map);
+  m.bindPopup(`<b>${s.name}</b><br><small>trasa Śląskie</small>`);
+  slaskieExtraMarkers.push(m);
+});
+// zachowaj dla kompatybilności starą zmienną jako wschodnia
+L.polyline(trasaLodzWarszawa,{color:"#e11d48", weight:0, opacity:0}).addTo(map);
+
+const railMapsLayer=L.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',{attribution:'© OpenRailwayMap', maxZoom:18, opacity:0.8});
+let railMapsVisible=false;
+function toggleRailMaps(){ const t=document.getElementById('railToggle'); railMapsVisible=!railMapsVisible; if(railMapsVisible){ map.addLayer(railMapsLayer); t.classList.add('on'); } else { map.removeLayer(railMapsLayer); t.classList.remove('on'); } }
+const markersByWoj = {};
+const allMarkers = [];
+Object.entries(stationsByWoj).forEach(([wojName, list])=>{
+  markersByWoj[wojName] = [];
+  list.forEach((s,i)=>{
+    let label = i+1;
+    if(wojName==="Łódzkie") label = "Ł"+(i+1);
+    if(wojName==="Małopolskie") label = "M"+(i+1);
+    if(wojName==="Opolskie") label = "O"+(i+1);
+    if(wojName==="Podkarpackie") label = "P"+(i+1);
+    if(wojName==="Świętokrzyskie") label = "Ś"+(i+1);
+    if(wojName==="Warmińsko-Mazurskie") label = "WM"+(i+1);
+    if(wojName==="Podlaskie") label = "PD"+(i+1);
+    if(wojName==="Śląskie") label = "SL"+(i+1);
+    const icon=L.divIcon({html:`<div style="background:${s.color}; width:26px; height:26px; border-radius:50%; border:2px solid white; box-shadow:0 1px 4px rgba(0,0,0,0.3); display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:10px;">${label}</div>`, iconSize:[26,26], iconAnchor:[13,13]});
+    const m=L.marker([s.lat,s.lng],{icon}).addTo(map);
+    const carrierInfo = s.carrier ? `<br><small style="color:${s.color}">${s.carrier}</small>` : "";
+    m.bindPopup(`<b>${s.name}</b><br><small>${wojName}</small>${carrierInfo}`);
+    markersByWoj[wojName].push(m);
+    allMarkers.push(m);
+  });
+});
+const markers = markersByWoj["Lubuskie"] || [];
+
+const wojLayers={}; const allPolygonsGroup=L.featureGroup(); const baseStyle={color:"#4c1d95", weight:4, opacity:0.9, fillColor:"#7c3aed", fillOpacity:0.06, dashArray:"6,6"}; const activeStyle={color:"#4c1d95", weight:5, opacity:1, fillColor:"#7c3aed", fillOpacity:0.14, dashArray:"6,6"};
+
+function focusWoj(name, opts={}){
+  const {autoExpand=true} = opts;
+  const layer=wojLayers[name];
+  if(layer){
+    Object.entries(wojLayers).forEach(([n,l])=>{ l.setStyle(n===name?activeStyle:baseStyle); });
+    map.fitBounds(layer.getBounds(), {padding:[30,30]});
+  }
+  document.querySelectorAll('.woj-btn').forEach(b=>b.classList.remove('active'));
+  const btn=document.querySelector(`.woj-btn[data-woj="${name}"]`);
+  if(btn) btn.classList.add('active');
+  if(autoExpand){
+    const sub=document.getElementById('sublist-'+name);
+    const b=document.querySelector(`.woj-btn[data-woj="${name}"]`);
+    if(sub && !sub.classList.contains('open')){
+      sub.classList.add('open');
+      if(b) b.classList.add('expanded');
+    }
+  }
+}
+function showAll(){
+  if(allPolygonsGroup.getLayers().length>0){
+    map.fitBounds(allPolygonsGroup.getBounds(), {padding:[20,20]});
+    Object.entries(wojLayers).forEach(([n,l])=>{ l.setStyle(baseStyle); });
+    document.querySelectorAll('.woj-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.woj-sublist').forEach(s=>s.classList.remove('open'));
+    document.querySelectorAll('.woj-btn').forEach(b=>b.classList.remove('expanded'));
+  }
+}
+function loadContours(){
+  let loaded=0;
+  wojewodztwaData.forEach(w=>{
+    fetch(`https://polygons.openstreetmap.fr/get_geojson.py?id=${w.id}&params=0`).then(r=>r.json()).then(geo=>{
+      const layer=L.geoJSON(geo, {style: baseStyle}).addTo(map);
+      layer.on('click', ()=> focusWoj(w.name, {autoExpand:true}));
+      wojLayers[w.name]=layer;
+      allPolygonsGroup.addLayer(layer);
+      loaded++;
+      if(loaded===wojewodztwaData.length){
+        const u=getWojFromURL();
+        if(u&&wojLayers[u]) focusWoj(u, {autoExpand:true});
+        else showAll();
+      }
+    }).catch(e=>{
+      loaded++;
+      if(loaded===wojewodztwaData.length){
+        const u=getWojFromURL();
+        if(u) focusWoj(u, {autoExpand:true});
+        else showAll();
+      }
+    });
+  });
+}
+
+const wojListContainer=document.getElementById('woj-list');
+
+// Połącz wszystkie trasy - w tym lubuskie
+const allTrasy = {...trasyLubuskie, ...trasyWarszawa, ...trasyMalopolska, ...trasyOpolskie, ...trasyPodkarpackie, ...trasySwietokrzyskie, ...trasyWarminsko, ...trasyPodlaskie, ...trasySlaskie};
+const allTrasyLayers = {...trasyLubuskieLayers, ...trasyLayers, ...trasyMalopolskaLayers, ...trasyOpolskieLayers, ...trasyPodkarpackieLayers, ...trasySwietokrzyskieLayers, ...trasyWarminskoLayers, ...trasyPodlaskieLayers, ...trasySlaskieLayers};
+
+// Ręczne przypisanie tras do województw - bez zgadywania
+const routeToWojMap = {
+  "lubuskie-1-3": ["Lubuskie"],
+  "lubuskie-2-3": ["Lubuskie"],
+  "lubuskie-9-10-11": ["Lubuskie"],
+  "wschodnia": ["Łódzkie"],
+  "glowna": ["Łódzkie"],
+  "gdanska": ["Łódzkie"],
+  "krakow-sedziszow": ["Małopolskie"],
+  "krakow-jaslo": ["Małopolskie"],
+  "krakow-czechowice": ["Małopolskie"],
+  "krakow-jaworzno": ["Małopolskie"],
+  "janinow-jaworzno": ["Opolskie"],
+  "czarna-tarnowska-tarnow": ["Podkarpackie"],
+  "siepietnica-gorlice": ["Podkarpackie"],
+  "tarnobrzeg-sandomierz": ["Podkarpackie", "Świętokrzyskie"],
+  "wloszczowa-opoczno": ["Świętokrzyskie", "Łódzkie"],
+  "wielbark-chorzele": ["Warmińsko-Mazurskie"],
+  "grajewo-elk": ["Podlaskie", "Warmińsko-Mazurskie"],
+  "czyzew-malkinia": ["Podlaskie"],
+  "siemiatycze-siedlce": ["Podlaskie"],
+  "sniadowo-ostroleka": ["Podlaskie"],
+  "katowice-krakowplaszow": ["Śląskie"],
+  "bielsko-zakopane": ["Śląskie"],
+  "trzebinia-krakowplaszow": ["Śląskie"],
+  "klobuck-chorzew": ["Śląskie"],
+  "kalwaria-zakopane": [] // usunięta na życzenie ze wszystkich menu
+};
+
+function isRouteRelevantToWoj(route, wojName, routeKey){
+  const allowed = routeToWojMap[routeKey] || [];
+  return allowed.includes(wojName);
+}
+
+wojewodztwaData.forEach((woj)=>{
+  const item=document.createElement('div'); item.className='woj-item';
+  const btn=document.createElement('button'); btn.className='woj-btn'; btn.dataset.woj=woj.name;
+  const list = stationsByWoj[woj.name] || [];
+  const hasStations = list.length>0;
+  btn.innerHTML=`<div class="left"><div class="woj-dot"></div><span>${woj.name}</span></div><div class="right">${hasStations?`<span class="badge">${list.length}</span><span class="chevron">▼</span>`:`<span class="chevron" style="opacity:0.3">›</span>`}</div>`;
+  item.appendChild(btn);
+  if(hasStations){
+    const sub=document.createElement('div'); sub.className='woj-sublist'; sub.id='sublist-'+woj.name;
+    if(woj.name==="Małopolskie"){
+      const full = stationsByWojFull["Małopolskie"];
+      const unique = full.unique;
+      const getMNumber = (station) => {
+        const idx = unique.findIndex(u=> u.name===station.name && Math.abs(u.lat-station.lat)<0.0001);
+        return idx>=0 ? "M"+(idx+1) : "?";
+      };
+      const headerKML=document.createElement('div');
+      headerKML.style.cssText='font-size:10px; font-weight:700; color:#2563eb; padding:6px 8px 2px 14px; text-transform:uppercase; letter-spacing:0.5px';
+      headerKML.textContent='Małopolska — Koleje Małopolskie (KMŁ) — 8 stacji';
+      sub.appendChild(headerKML);
+      full.KML.forEach((s)=>{
+        const num = getMNumber(s);
+        const sBtn=document.createElement('button'); sBtn.className='station-btn';
+        sBtn.innerHTML=`<div class="station-num" style="background:${s.color}">${num}</div>${s.name}<span style="margin-left:auto; font-size:9px; color:#64748b">${s.carrier}</span>`;
+        sBtn.onclick=(e)=>{
+          e.stopPropagation();
+          map.flyTo([s.lat,s.lng],12);
+          const markers = markersByWoj[woj.name]||[];
+          const idx = unique.findIndex(u=> u.name===s.name && Math.abs(u.lat-s.lat)<0.0001);
+          if(idx>=0) markers[idx].openPopup();
+          document.querySelectorAll('.station-btn').forEach(b=>b.classList.remove('active'));
+          sBtn.classList.add('active');
+        };
+        sub.appendChild(sBtn);
+      });
+      const headerPR=document.createElement('div');
+      headerPR.style.cssText='font-size:10px; font-weight:700; color:#16a34a; padding:10px 8px 2px 14px; text-transform:uppercase; letter-spacing:0.5px';
+      headerPR.textContent='Małopolska — POLREGIO — 8 pozycji (14 unikalnych)';
+      sub.appendChild(headerPR);
+      full.POLREGIO.forEach((s)=>{
+        const num = getMNumber(s);
+        const sBtn=document.createElement('button'); sBtn.className='station-btn';
+        sBtn.innerHTML=`<div class="station-num" style="background:${s.color}">${num}</div>${s.name}<span style="margin-left:auto; font-size:9px; color:#64748b">${s.carrier}</span>`;
+        sBtn.onclick=(e)=>{
+          e.stopPropagation();
+          map.flyTo([s.lat,s.lng],12);
+          const markers = markersByWoj[woj.name]||[];
+          const idx = unique.findIndex(u=> u.name===s.name && Math.abs(u.lat-s.lat)<0.0001);
+          if(idx>=0) markers[idx].openPopup();
+          document.querySelectorAll('.station-btn').forEach(b=>b.classList.remove('active'));
+          sBtn.classList.add('active');
+        };
+        sub.appendChild(sBtn);
+      });
+    } else {
+      list.forEach((s,i)=>{
+        let label = i+1;
+        if(woj.name==="Łódzkie") label = "Ł"+(i+1);
+        if(woj.name==="Małopolskie") label = "M"+(i+1);
+        if(woj.name==="Opolskie") label = "O"+(i+1);
+        if(woj.name==="Podkarpackie") label = "P"+(i+1);
+        if(woj.name==="Świętokrzyskie") label = "Ś"+(i+1);
+        if(woj.name==="Warmińsko-Mazurskie") label = "WM"+(i+1);
+        if(woj.name==="Podlaskie") label = "PD"+(i+1);
+        if(woj.name==="Śląskie") label = "SL"+(i+1);
+        const sBtn=document.createElement('button'); sBtn.className='station-btn';
+        sBtn.innerHTML=`<div class="station-num" style="background:${s.color}">${label}</div>${s.name}`;
+        sBtn.onclick=(e)=>{
+          e.stopPropagation();
+          map.flyTo([s.lat,s.lng],13);
+          const m = (markersByWoj[woj.name]||[])[i];
+          if(m) m.openPopup();
+          document.querySelectorAll('.station-btn').forEach(b=>b.classList.remove('active'));
+          sBtn.classList.add('active');
+        };
+        sub.appendChild(sBtn);
+      });
+    }
+    // Trasy wychodzące/przychodzące - dynamicznie
+    const headerTrasy=document.createElement('div');
+    headerTrasy.style.cssText='font-size:10px; font-weight:700; color:#7c3aed; padding:10px 8px 2px 14px; text-transform:uppercase; letter-spacing:0.5px; display:none';
+    headerTrasy.textContent='Trasy wychodzące / przychodzące';
+    sub.appendChild(headerTrasy);
+    const addedRoutes = new Set();
+    let hasRoutes = false;
+    Object.entries(allTrasy).forEach(([key, tr])=>{
+      if(!isRouteRelevantToWoj(tr, woj.name, key)) return;
+      if(addedRoutes.has(tr.name)) return;
+      addedRoutes.add(tr.name);
+      hasRoutes = true;
+      const layer = allTrasyLayers[key];
+      const trBtn=document.createElement('button'); trBtn.className='station-btn';
+      trBtn.style.borderStyle='dashed';
+      trBtn.style.borderColor = tr.color;
+      trBtn.innerHTML=`<div class="station-num" style="background:${tr.color}">T</div>${tr.name}`;
+      trBtn.onclick=(e)=>{
+        e.stopPropagation();
+        const bounds = L.latLngBounds(tr.coords);
+        map.fitBounds(bounds, {padding:[50,50]});
+        document.querySelectorAll('.station-btn').forEach(b=>b.classList.remove('active'));
+        trBtn.classList.add('active');
+        if(layer) layer.openPopup(bounds.getCenter());
+      };
+      sub.appendChild(trBtn);
+    });
+    if(hasRoutes) headerTrasy.style.display='block';
+    item.appendChild(sub);
+    btn.onclick=()=>{
+      const isOpen=sub.classList.contains('open');
+      if(isOpen){
+        sub.classList.remove('open');
+        btn.classList.remove('expanded');
+        document.querySelectorAll('.woj-btn').forEach(b=>b.classList.remove('active'));
+      } else {
+        sub.classList.add('open');
+        btn.classList.add('expanded');
+        focusWoj(woj.name, {autoExpand:false});
+      }
+    };
+  } else {
+    btn.onclick=()=>{ focusWoj(woj.name, {autoExpand:true}); };
+  }
+  wojListContainer.appendChild(item);
+});
+
+loadContours();
+setTimeout(()=>{map.invalidateSize();},400);
+</script>
+</body>
+</html>
