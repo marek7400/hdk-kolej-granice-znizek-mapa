@@ -12,6 +12,7 @@
   html,body{width:100%; height:100%; overflow:hidden}
   body{font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display:flex; height:100vh; width:100%; background:#fff}
   #map{flex:1 1 auto; height:100vh; min-width:0; z-index:1}
+  #map.rail-active .leaflet-tile-pane{filter: grayscale(0.95) brightness(1.08) opacity(0.5)}
   .leaflet-top.leaflet-left{top:12px; left:12px}
   .leaflet-control-zoom{margin:0!important; box-shadow:0 1px 6px rgba(0,0,0,0.25)!important}
   #sidebar{width:350px; min-width:300px; background:#fff; border-left:1px solid #e2e8f0; overflow-y:auto; display:flex; flex-direction:column; flex-shrink:0; margin-left:12px; z-index:2}
@@ -251,7 +252,7 @@ const wielkopolskieStations = [
   {name:"Wydartowo", lat:52.5892, lng:17.8936, color:"#6b7280", outOfWoj:true, wojOut:"kujawsko-pomorskie"},
 ];
 
-// === STACJE POCZĄTKOWE LINII WYCHODZĄCYCH POZA WOJEWÓDZTWO (niewystępujące już w spisie granicznym) ===
+// === STACJE POCZĄTKOWE LINII WYCHODZĄCYCH POZA WOJEWÓDZTWO ===
 const crossBorderStartStations = [
   {name:"Łódź Fabryczna", lat:51.769788, lng:19.469506, color:"#e11d48", woj:"Łódzkie", targets:"→ Warszawa Wschodnia, Warszawa Główna"},
   {name:"Łódź Kaliska", lat:51.7549, lng:19.432, color:"#f43f5e", woj:"Łódzkie", targets:"→ Warszawa Gdańska"},
@@ -474,16 +475,17 @@ crossBorderStartStations.forEach((s)=>{
   }
 });
 
-// Dedykowany pane dla OpenRailwayMap: zawsze nad podkładem (200), pod liniami tras (400) i markerami (600)
+// Dedykowany pane dla OpenRailwayMap: nad wypełnieniem województw (400), wciąż pod markerami (600)
 map.createPane('railPane');
-map.getPane('railPane').style.zIndex = 350;
+map.getPane('railPane').style.zIndex = 450;
+map.getPane('railPane').style.pointerEvents = 'none';
 
 const railMapsLayer = L.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png', {
   pane: 'railPane',
   attribution: '&copy; OpenRailwayMap',
   subdomains: 'abc',
   maxZoom: 19,
-  opacity: 0.9
+  opacity: 1
 });
 
 let railErrorLogged = false;
@@ -497,15 +499,18 @@ railMapsLayer.on('tileerror', (e) => {
 let railMapsVisible = false;
 function toggleRailMaps(){
   const t = document.getElementById('railToggle');
+  const mapEl = document.getElementById('map');
   railMapsVisible = !railMapsVisible;
   railErrorLogged = false;
   if(railMapsVisible){
     map.addLayer(railMapsLayer);
     railMapsLayer.bringToFront();
     t.classList.add('on');
+    mapEl.classList.add('rail-active');
   } else {
     map.removeLayer(railMapsLayer);
     t.classList.remove('on');
+    mapEl.classList.remove('rail-active');
   }
 }
 
