@@ -58,7 +58,7 @@
   .btn{padding:8px; border-radius:12px; border:1px solid #e2e8f0; background:#fff; font-size:11px; font-weight:600; cursor:pointer; width:100%}
   .btn:hover{background:#f8fafc}
   .btn:disabled{opacity:0.6; cursor:wait}
-  .osm-status{font-size:10px; color:#64748b; text-align:center; min-height:13px}
+  .osm-status{font-size:10px; color:#64748b; text-align:center; min-height:13px; line-height:1.3}
   .toggle-row{display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:11px; font-weight:600}
   .switch{position:relative; width:36px; height:20px; background:#cbd5e1; border-radius:10px; cursor:pointer; transition:0.2s}
   .switch.on{background:#0f172a}
@@ -557,18 +557,29 @@ const stationNameAliases = {
   "Wielowieś (Tarnobrzeg)": ["Tarnobrzeg Wielowieś", "Wielowieś"],
   "Wieliczka Rynek-Kopalnia": ["Wieliczka Rynek-Kopalnia", "Wieliczka Rynek Kopalnia"],
   "Bielsko-Biała Główna": ["Bielsko-Biała Główna", "Bielsko-Biała"],
+  "Warszawa Główna": ["Warszawa Główna", "Warszawa Główna Osobowa"],
   "Częstochowa": ["Częstochowa", "Częstochowa Osobowa"],
   "Krzyż": ["Krzyż"]
 };
+
+const overpassMirrors = [
+  'https://overpass-api.de/api/interpreter',
+  'https://lz4.overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter'
+];
+
+function normName(s){
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[–—]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 function getAliases(name){
   const list = stationNameAliases[name] ? [...stationNameAliases[name]] : [name];
   if(!list.includes(name)) list.push(name);
   return list;
-}
-
-function escapeOverpassRegex(str){
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/"/g, '');
 }
 
 function haversineKm(lat1, lng1, lat2, lng2){
@@ -580,7 +591,6 @@ function haversineKm(lat1, lng1, lat2, lng2){
 }
 
 function applyStationCoords(newCoordsByKey){
-  // newCoordsByKey: { "name|roundLat|roundLng": [lat, lng] }
   const moves = [];
   const registerMove = (oldLat, oldLng, newLat, newLng) => {
     if(Math.abs(oldLat - newLat) > 0.00001 || Math.abs(oldLng - newLng) > 0.00001){
@@ -589,7 +599,6 @@ function applyStationCoords(newCoordsByKey){
   };
   const keyFor = (s) => `${s.name}|${s.lat.toFixed(3)}|${s.lng.toFixed(3)}`;
 
-  // 1. Stacje graniczne
   Object.entries(stationsByWoj).forEach(([wojName, list])=>{
     list.forEach((s, i)=>{
       const k = keyFor(s);
@@ -603,14 +612,12 @@ function applyStationCoords(newCoordsByKey){
     });
   });
 
-  // 2. Małopolskie listy KMŁ / POLREGIO (dla flyTo z menu)
   [...malopolskieKML, ...malopolskiePOLREGIO].forEach((s)=>{
     const k = keyFor(s);
     const hit = newCoordsByKey[k];
     if(hit){ s.lat = hit[0]; s.lng = hit[1]; }
   });
 
-  // 3. Stacje początkowe linii międzywojewódzkich
   startMarkerRefs.forEach(({s, marker})=>{
     const k = keyFor(s);
     const hit = newCoordsByKey[k];
@@ -621,7 +628,6 @@ function applyStationCoords(newCoordsByKey){
     marker.setLatLng(hit);
   });
 
-  // 4. Przesuń dopasowane wierzchołki linii przerywanych
   if(moves.length > 0){
     interWojPolylineRefs.forEach(({tr, layer})=>{
       let changed = false;
@@ -660,53 +666,74 @@ function loadCachedOSMCoords(){
   } catch(e){}
 }
 
+async function fetchOverpassWithFallback(query, statusEl){
+  let lastErr = null;
+  for(let i = 0; i < overpassMirrors.length; i++){
+    const endpoint = overpassMirrors[i];
+    const host = new URL(endpoint).hostname;
+    statusEl.textContent = `Łączę z serwerem ${i+1}/${overpassMirrors.length} (${host})…`;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25000);
+    try {
+      const resp = await fetch(`${endpoint}?data=${encodeURIComponent(query)}`, {
+        method: 'GET',
+        signal: controller.signal
+      });
+      if(!resp.ok) throw new Error(`HTTP ${resp.status} (${host})`);
+      return await resp.json();
+    } catch(err){
+      lastErr = err;
+      console.warn(`Overpass mirror failed (${host}):`, err);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastErr || new Error('Wszystkie serwery Overpass niedostępne');
+}
+
 async function snapStationsToOSM(){
   const btn = document.getElementById('osmSnapBtn');
   const status = document.getElementById('osmStatus');
   btn.disabled = true;
-  status.textContent = "Pobieram stacje kolejowe z OpenStreetMap…";
 
   try {
-    const entries = collectAllStationEntries();
-    const allAliasSet = new Set();
-    entries.forEach(e => getAliases(e.name).forEach(a => allAliasSet.add(a)));
-    const regexAlt = [...allAliasSet].map(escapeOverpassRegex).join('|');
-    const query = `[out:json][timeout:30];(node["railway"~"^(station|halt)$"]["name"~"^(${regexAlt})$",i](49.0,14.0,55.0,24.5);way["railway"~"^(station|halt)$"]["name"~"^(${regexAlt})$",i](49.0,14.0,55.0,24.5););out center;`;
+    // Proste zapytanie bez regexów — dużo szybsze i niezawodne na wszystkich mirrorach
+    const query = '[out:json][timeout:25];(node["railway"="station"]["name"](49.0,14.0,55.0,24.5);node["railway"="halt"]["name"](49.0,14.0,55.0,24.5););out body;';
+    const json = await fetchOverpassWithFallback(query, status);
 
-    const resp = await fetch('https://overpass-api.de/api/interpreter', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
-      body: 'data=' + encodeURIComponent(query)
-    });
-    if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const json = await resp.json();
-
-    const osmStations = (json.elements || []).map(el => {
-      const lat = el.type === 'node' ? el.lat : el.center?.lat;
-      const lng = el.type === 'node' ? el.lon : el.center?.lon;
-      return {
-        name: el.tags?.name || '',
+    // Indeks stacji OSM po znormalizowanej nazwie
+    const osmByName = new Map();
+    (json.elements || []).forEach(el => {
+      const rawName = el.tags?.name;
+      if(!rawName || typeof el.lat !== 'number' || typeof el.lon !== 'number') return;
+      const n = normName(rawName);
+      if(!osmByName.has(n)) osmByName.set(n, []);
+      osmByName.get(n).push({
+        name: rawName,
         railway: el.tags?.railway || '',
-        lat,
-        lng
-      };
-    }).filter(x => x.name && typeof x.lat === 'number' && typeof x.lng === 'number');
+        lat: el.lat,
+        lng: el.lon
+      });
+    });
 
+    const entries = collectAllStationEntries();
     const newCoordsByKey = {};
     const unmatched = [];
 
     entries.forEach(e => {
-      const aliasesLower = getAliases(e.name).map(a => a.toLowerCase());
+      const aliasesNorm = getAliases(e.name).map(normName);
       let best = null;
       let bestScore = Infinity;
 
-      osmStations.forEach(st => {
-        if(!aliasesLower.includes(st.name.toLowerCase())) return;
-        const dist = haversineKm(e.lat, e.lng, st.lat, st.lng);
-        if(dist > 15) return;
-        const isExact = st.name.toLowerCase() === aliasesLower[0];
-        const score = dist + (st.railway === 'station' ? 0 : 0.08) + (isExact ? 0 : 0.05);
-        if(score < bestScore){ bestScore = score; best = st; }
+      aliasesNorm.forEach((an, aliasIdx) => {
+        const candidates = osmByName.get(an) || [];
+        candidates.forEach(st => {
+          const dist = haversineKm(e.lat, e.lng, st.lat, st.lng);
+          if(dist > 15) return;
+          const score = dist + (st.railway === 'station' ? 0 : 0.08) + aliasIdx * 0.05;
+          if(score < bestScore){ bestScore = score; best = st; }
+        });
       });
 
       if(best){
@@ -720,11 +747,11 @@ async function snapStationsToOSM(){
     try { localStorage.setItem(OSM_CACHE_KEY, JSON.stringify(newCoordsByKey)); } catch(e){}
 
     const matchedCount = Object.keys(newCoordsByKey).length;
-    status.textContent = `Dopasowano: ${matchedCount}/${entries.length} stacji OSM` + (unmatched.length ? ` (szczegóły w F12)` : '');
+    status.textContent = `Dopasowano: ${matchedCount}/${entries.length} stacji OSM` + (unmatched.length ? ` (brak: ${unmatched.length} — F12)` : '');
     if(unmatched.length) console.info('Stacje niedopasowane w OSM:', unmatched);
   } catch(err){
     console.warn('Overpass API error:', err);
-    status.textContent = "Błąd połączenia z Overpass API (spróbuj ponownie za chwilę)";
+    status.textContent = `Błąd: ${err?.message || 'brak połączenia'}`;
   } finally {
     btn.disabled = false;
   }
