@@ -742,6 +742,7 @@ const stationNameAliases = {
 const overpassMirrors = [
   'https://overpass-api.de/api/interpreter',
   'https://lz4.overpass-api.de/api/interpreter',
+  'https://z.overpass-api.de/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter'
 ];
 
@@ -833,6 +834,48 @@ function loadCachedOSMCoords(){
   } catch(e){}
 }
 
+// Bezpieczny parser: obsługuje JSON, poprawny XML (<node>) oraz komunikaty błędów (<remark>)
+function parseOverpassResponse(text){
+  const trimmed = (text || '').trim();
+  if(trimmed.startsWith('{')){
+    const json = JSON.parse(trimmed);
+    if(json.remark && (!json.elements || json.elements.length === 0)){
+      throw new Error(`Overpass: ${json.remark}`);
+    }
+    return (json.elements || []).map(el => ({
+      name: el.tags?.name || '',
+      railway: el.tags?.railway || '',
+      lat: el.lat,
+      lng: el.lon
+    })).filter(x => x.name && typeof x.lat === 'number' && typeof x.lng === 'number');
+  }
+  if(trimmed.startsWith('<')){
+    const doc = new DOMParser().parseFromString(trimmed, 'application/xml');
+    const nodes = [...doc.querySelectorAll('node')];
+    if(nodes.length > 0){
+      const out = [];
+      nodes.forEach(n => {
+        const lat = parseFloat(n.getAttribute('lat'));
+        const lng = parseFloat(n.getAttribute('lon'));
+        let name = '', railway = '';
+        n.querySelectorAll('tag').forEach(t => {
+          const k = t.getAttribute('k');
+          if(k === 'name') name = t.getAttribute('v') || '';
+          if(k === 'railway') railway = t.getAttribute('v') || '';
+        });
+        if(name && Number.isFinite(lat) && Number.isFinite(lng)){
+          out.push({name, railway, lat, lng});
+        }
+      });
+      if(out.length > 0) return out;
+    }
+    const remark = doc.querySelector('remark')?.textContent?.trim();
+    const title = doc.querySelector('title')?.textContent?.trim();
+    throw new Error(remark || title || 'Serwer zwrócił XML/HTML zamiast danych JSON');
+  }
+  throw new Error('Nieoczekiwany format odpowiedzi z Overpass');
+}
+
 async function fetchOverpassWithFallback(query, statusEl){
   let lastErr = null;
   for(let i = 0; i < overpassMirrors.length; i++){
@@ -840,11 +883,20 @@ async function fetchOverpassWithFallback(query, statusEl){
     const host = new URL(endpoint).hostname;
     statusEl.textContent = `Łączę z serwerem ${i+1}/${overpassMirrors.length} (${host})…`;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 25000);
+    const timer = setTimeout(() => controller.abort(), 40000);
     try {
-      const resp = await fetch(`${endpoint}?data=${encodeURIComponent(query)}`, {method: 'GET', signal: controller.signal});
-      if(!resp.ok) throw new Error(`HTTP ${resp.status} (${host})`);
-      return await resp.json();
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+        body: 'data=' + encodeURIComponent(query),
+        signal: controller.signal
+      });
+      const text = await resp.text();
+      if(!resp.ok){
+        const brief = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+        throw new Error(`HTTP ${resp.status} (${host})${brief ? ': ' + brief : ''}`);
+      }
+      return parseOverpassResponse(text);
     } catch(err){
       lastErr = err;
       console.warn(`Overpass mirror failed (${host}):`, err);
@@ -860,16 +912,14 @@ async function snapStationsToOSM(){
   const status = document.getElementById('osmStatus');
   btn.disabled = true;
   try {
-    const query = '[out:json][timeout:25];(node["railway"="station"]["name"](49.0,14.0,55.0,24.5);node["railway"="halt"]["name"](49.0,14.0,55.0,24.5););out body;';
-    const json = await fetchOverpassWithFallback(query, status);
+    const query = '[out:json][timeout:35];(node["railway"="station"]["name"](49.0,14.0,55.0,24.5);node["railway"="halt"]["name"](49.0,14.0,55.0,24.5););out body;';
+    const osmStations = await fetchOverpassWithFallback(query, status);
 
     const osmByName = new Map();
-    (json.elements || []).forEach(el => {
-      const rawName = el.tags?.name;
-      if(!rawName || typeof el.lat !== 'number' || typeof el.lon !== 'number') return;
-      const n = normName(rawName);
+    osmStations.forEach(st => {
+      const n = normName(st.name);
       if(!osmByName.has(n)) osmByName.set(n, []);
-      osmByName.get(n).push({name: rawName, railway: el.tags?.railway || '', lat: el.lat, lng: el.lon});
+      osmByName.get(n).push(st);
     });
 
     const entries = collectAllStationEntries();
