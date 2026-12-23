@@ -15,7 +15,7 @@
   #map.rail-active .leaflet-tile-pane{filter: grayscale(0.95) brightness(1.08) opacity(0.5)}
   .leaflet-top.leaflet-left{top:12px; left:12px}
   .leaflet-control-zoom{margin:0!important; box-shadow:0 1px 6px rgba(0,0,0,0.25)!important}
-  #sidebar{width:350px; min-width:300px; background:#fff; border-left:1px solid #e2e8f0; overflow-y:auto; display:flex; flex-direction:column; flex-shrink:0; margin-left:12px; z-index:2}
+  #sidebar{width:360px; min-width:300px; background:#fff; border-left:1px solid #e2e8f0; overflow-y:auto; display:flex; flex-direction:column; flex-shrink:0; margin-left:12px; z-index:2}
   .header{padding:14px 16px; border-bottom:1px solid #e2e8f0}
   .header h1{font-size:14px; font-weight:800}
   .header p{font-size:11px; color:#64748b; margin-top:4px; line-height:1.45}
@@ -38,6 +38,7 @@
   .woj-btn[data-woj="Świętokrzyskie"] .woj-dot{background:#ea580c}
   .woj-btn[data-woj="Warmińsko-Mazurskie"] .woj-dot{background:#0e7490}
   .woj-btn[data-woj="Wielkopolskie"] .woj-dot{background:#4f46e5}
+  .woj-btn.hon-btn .woj-dot{background:#d97706}
   .woj-btn.active .woj-dot{background:#fff !important}
   .woj-btn .right{display:flex; align-items:center; gap:8px}
   .badge{font-size:10px; font-weight:700; padding:2px 6px; border-radius:20px; background:#f1f5f9; color:#475569; border:1px solid #e2e8f0}
@@ -46,20 +47,31 @@
   .woj-btn.expanded .chevron{transform:rotate(180deg)}
   .woj-sublist{display:none; padding:8px 0 4px 0; flex-direction:column; gap:4px}
   .woj-sublist.open{display:flex}
+  .section-divider{height:1px; background:#e2e8f0; margin:10px 2px}
   .station-btn{text-align:left; display:flex; align-items:center; gap:8px; padding:6px 8px 6px 10px; border:1px solid #e2e8f0; border-radius:8px; background:#fff; cursor:pointer; margin-left:14px; width:calc(100% - 14px); font-size:11px; position:relative}
   .station-btn:hover{background:#f8fafc}
   .station-btn.active{background:#0f172a; color:#fff; border-color:#0f172a}
   .station-num{min-width:24px; height:20px; padding:0 4px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; color:#fff; flex-shrink:0}
+  .hon-route-btn{text-align:left; display:flex; flex-direction:column; gap:3px; padding:7px 9px; border:1px solid #e2e8f0; border-left-width:4px; border-radius:8px; background:#fff; cursor:pointer; margin-left:14px; width:calc(100% - 14px); font-size:11px}
+  .hon-route-btn:hover{background:#f8fafc}
+  .hon-route-btn.active{background:#0f172a; color:#fff; border-color:#0f172a}
+  .hon-route-top{display:flex; align-items:center; justify-content:space-between; gap:6px; font-weight:700}
+  .hon-route-meta{font-size:10px; color:#64748b; line-height:1.3}
+  .hon-route-btn.active .hon-route-meta{color:#cbd5e1}
+  .hon-pill{font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:999px; white-space:nowrap; border:1px solid transparent}
+  .hon-pill.zhdk{background:#dbeafe; color:#1e40af; border-color:#bfdbfe}
+  .hon-pill.zdn{background:#fef3c7; color:#92400e; border-color:#fde68a}
+  .hon-pill.both{background:#dcfce7; color:#166534; border-color:#bbf7d0}
   .tag-out{margin-left:auto; font-size:9px; font-weight:700; color:#b45309; background:#fef3c7; border:1px solid #fde68a; border-radius:6px; padding:1px 5px; white-space:nowrap}
   .tag-carrier{margin-left:auto; font-size:9px; color:#64748b; white-space:nowrap}
   .station-btn.active .tag-carrier{color:#cbd5e1}
   .info-note{font-size:10.5px; line-height:1.4; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; margin-left:14px}
-  .footer{padding:10px; border-top:1px solid #e2e8f0; display:flex; flex-direction:column; gap:8px}
+  .footer{padding:10px; border-top:1px solid #e2e8f0; display:flex; flex-direction:column; gap:7px}
   .btn{padding:8px; border-radius:12px; border:1px solid #e2e8f0; background:#fff; font-size:11px; font-weight:600; cursor:pointer; width:100%}
   .btn:hover{background:#f8fafc}
   .btn:disabled{opacity:0.6; cursor:wait}
   .osm-status{font-size:10px; color:#64748b; text-align:center; min-height:13px; line-height:1.3}
-  .toggle-row{display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:11px; font-weight:600}
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; padding:7px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:11px; font-weight:600}
   .switch{position:relative; width:36px; height:20px; background:#cbd5e1; border-radius:10px; cursor:pointer; transition:0.2s}
   .switch.on{background:#0f172a}
   .switch-dot{position:absolute; top:2px; left:2px; width:16px; height:16px; background:#fff; border-radius:50%; transition:0.2s}
@@ -72,10 +84,11 @@
 <div id="sidebar">
   <div class="header">
     <h1>Granice zniżek dla HDK.<br>Spis województw:</h1>
-    <p>● stacja graniczna &nbsp; ○ stacja początkowa linii międzywoj.<br>Linie przerywane: przejazdy pomiędzy województwami</p>
+    <p>● stacja graniczna &nbsp; ○ stacja początkowa linii międzywoj.<br>Linie przerywane: odcinki międzywoj. &nbsp; ━ honorowanie HDK</p>
   </div>
   <div class="content" id="woj-list"></div>
   <div class="footer">
+    <div class="toggle-row"><span>Linie honorowania HDK</span><div class="switch on" id="honToggle" onclick="toggleHonLayer()"><div class="switch-dot"></div></div></div>
     <div class="toggle-row"><span>Warstwa RailMaps</span><div class="switch" id="railToggle" onclick="toggleRailMaps()"><div class="switch-dot"></div></div></div>
     <button class="btn" id="osmSnapBtn" onclick="snapStationsToOSM()">Dopasuj stacje do OSM (kolejowe)</button>
     <div class="osm-status" id="osmStatus"></div>
@@ -273,32 +286,24 @@ const crossBorderStartStations = [
   {name:"Trzemeszno", lat:52.5706, lng:17.8169, color:"#4f46e5", woj:"Wielkopolskie", targets:"→ Wydartowo"},
 ];
 
-// === TYLKO PRZEJAZDY POMIĘDZY WOJEWÓDZTWAMI ===
+// === PRZEJAZDY POMIĘDZY WOJEWÓDZTWAMI (z regulaminów ofert taryfowych) ===
 const interWojLines = [
-  // Lubuskie ↔ Wielkopolskie
   {name:"Stare Bielice → Krzyż", pair:"LU ↔ WP", woj:"Lubuskie", color:"#7c3aed", dash:"8,8",
     coords:[[52.848333,15.920833],[52.8769,16.0056]]},
   {name:"Drawiny → Krzyż", pair:"LU ↔ WP", woj:"Lubuskie", color:"#7c3aed", dash:"8,8",
     coords:[[52.9032,15.9633],[52.8769,16.0056]]},
-  // Lubuskie ↔ Dolnośląskie
   {name:"Iłowa Żagańska → Węgliniec → Zgorzelec", pair:"LU ↔ DŚ", woj:"Lubuskie", color:"#7c3aed", dash:"10,6",
     coords:[[51.5018,15.2033],[51.2904,15.2236],[51.1497,15.0084]]},
-
-  // Łódzkie ↔ Mazowieckie (odcinek Łódź – Warszawa)
   {name:"Łódź Fabryczna → Warszawa Wschodnia", pair:"ŁD ↔ MZ", woj:"Łódzkie", color:"#e11d48", dash:"8,8",
     coords:[[51.769788,19.469506],[51.7685,19.522],[51.7536,19.8129],[51.962,20.145],[52.053,20.437],[52.109,20.623],[52.166,20.802],[52.219489,20.965518],[52.2285,21.002],[52.251274,21.052459]]},
   {name:"Łódź Fabryczna → Warszawa Główna", pair:"ŁD ↔ MZ", woj:"Łódzkie", color:"#be123c", dash:"12,6",
     coords:[[51.769788,19.469506],[51.7685,19.522],[51.7536,19.8129],[51.962,20.145],[52.109,20.623],[52.219489,20.965518],[52.224046,20.980866]]},
   {name:"Łódź Kaliska → Warszawa Gdańska", pair:"ŁD ↔ MZ", woj:"Łódzkie", color:"#f43f5e", dash:"6,8",
     coords:[[51.7549,19.432],[51.855,19.406],[52.020,19.600],[52.102,19.945],[52.221,20.244],[52.196,20.621],[52.219489,20.965518],[52.259096,20.993134]]},
-
-  // Małopolskie ↔ Świętokrzyskie
   {name:"Kozłów → Sędziszów", pair:"MA ↔ ŚK", woj:"Małopolskie", color:"#2563eb", dash:"8,8",
     coords:[[50.4717,20.0172],[50.565381,20.053997]]},
-  // Małopolskie ↔ Podkarpackie
   {name:"Biecz → Jasło", pair:"MA ↔ PK", woj:"Małopolskie", color:"#2563eb", dash:"8,8",
     coords:[[49.732222,21.263056],[49.7375,21.471111]]},
-  // Małopolskie ↔ Śląskie
   {name:"Bukowno Przymiarki → Jaworzno Szczakowa", pair:"MA ↔ SL", woj:"Małopolskie", color:"#16a34a", dash:"8,8",
     coords:[[50.275278,19.410556],[50.246389,19.297222]]},
   {name:"Trzebinia → Jaworzno Szczakowa", pair:"MA ↔ SL", woj:"Małopolskie", color:"#2563eb", dash:"8,8",
@@ -309,44 +314,137 @@ const interWojLines = [
     coords:[[49.878056,19.196944],[49.829739,19.044897]]},
   {name:"Hucisko → Żywiec", pair:"MA ↔ SL", woj:"Małopolskie", color:"#16a34a", dash:"8,8",
     coords:[[49.689444,19.4075],[49.6847,19.1794]]},
-
-  // Podkarpackie ↔ Małopolskie
   {name:"Czarna Tarnowska → Tarnów", pair:"PK ↔ MA", woj:"Podkarpackie", color:"#16a34a", dash:"8,8",
     coords:[[50.060278,21.248611],[50.005278,20.975278]]},
   {name:"Siepietnica → Gorlice", pair:"PK ↔ MA", woj:"Podkarpackie", color:"#15803d", dash:"10,6",
     coords:[[49.755017,21.298056],[49.664444,21.162522]]},
-  // Podkarpackie ↔ Świętokrzyskie
   {name:"Wielowieś (Tarnobrzeg) → Sandomierz", pair:"PK ↔ ŚK", woj:"Podkarpackie", color:"#22c55e", dash:"6,8",
     coords:[[50.625278,21.758889],[50.660278,21.765278]]},
-
-  // Podlaskie ↔ Warmińsko-Mazurskie
   {name:"Grajewo → Ełk", pair:"PD ↔ WM", woj:"Podlaskie", color:"#0891b2", dash:"8,8",
     coords:[[53.651028,22.446917],[53.825692,22.361114]]},
-  // Podlaskie ↔ Mazowieckie
   {name:"Czyżew → Małkinia", pair:"PD ↔ MZ", woj:"Podlaskie", color:"#0e7490", dash:"10,6",
     coords:[[52.799778,22.342139],[52.694722,22.034722]]},
   {name:"Siemiatycze → Siedlce", pair:"PD ↔ MZ", woj:"Podlaskie", color:"#06b6d4", dash:"6,8",
     coords:[[52.390242,22.942931],[52.161667,22.2725]]},
   {name:"Śniadowo → Ostrołęka", pair:"PD ↔ MZ", woj:"Podlaskie", color:"#0284c7", dash:"12,6",
     coords:[[53.043861,21.989472],[53.055833,21.6175]]},
-
-  // Śląskie ↔ Łódzkie
   {name:"Kłobuck → Chorzew Siemkowice", pair:"SL ↔ ŁD", woj:"Śląskie", color:"#dc2626", dash:"8,8",
     coords:[[50.907778,18.923611],[51.210556,18.941111]]},
-
-  // Świętokrzyskie ↔ Łódzkie
   {name:"Włoszczowa Północ → Opoczno Południe", pair:"ŚK ↔ ŁD", woj:"Świętokrzyskie", color:"#ea580c", dash:"10,8",
     coords:[[50.853056,19.944722],[51.360556,20.234167]]},
   {name:"Końskie → Petrykozy", pair:"ŚK ↔ ŁD", woj:"Świętokrzyskie", color:"#c2410c", dash:"8,8",
     coords:[[51.1967,20.4139],[51.295833,20.363333]]},
-
-  // Warmińsko-Mazurskie ↔ Mazowieckie
   {name:"Wielbark → Chorzele", pair:"WM ↔ MZ", woj:"Warmińsko-Mazurskie", color:"#0e7490", dash:"8,10",
     coords:[[53.398611,20.952778],[53.279778,20.942167]]},
-
-  // Wielkopolskie ↔ Kujawsko-Pomorskie (wzdłuż linii 353)
   {name:"Trzemeszno → Wydartowo", pair:"WP ↔ KP", woj:"Wielkopolskie", color:"#4f46e5", dash:"8,8",
     coords:[[52.5706,17.8169],[52.5765,17.8355],[52.5815,17.8600],[52.5870,17.8875],[52.6000,17.8965],[52.6112,17.9041]]},
+];
+
+// === HONOROWANIE BILETÓW HDK/ZHDK POMIĘDZY PRZEWOŹNIKAMI (wg stron oficjalnych) ===
+const honorowanieHubs = [
+  {name:"Poznań Główny", lat:52.4021, lng:16.9120, color:"#9333ea"},
+  {name:"Ostrów Wielkopolski", lat:51.6486, lng:17.8003, color:"#9333ea"},
+  {name:"Katowice", lat:50.2576, lng:19.0172, color:"#f59e0b"},
+  {name:"Kraków Główny", lat:50.0685, lng:19.9478, color:"#0284c7"},
+  {name:"Kraków Płaszów", lat:50.0350, lng:19.9747, color:"#f59e0b"},
+  {name:"Sucha Beskidzka", lat:49.7406, lng:19.5919, color:"#0d9488"},
+  {name:"Kęty", lat:49.8800, lng:19.2240, color:"#16a34a"},
+];
+
+const honorowanieRoutes = [
+  {
+    id:"hon-lka-kw",
+    name:"Poznań Gł. – Ostrów Wlkp. – Łódź",
+    carriers:"ŁKA → KW (jednostronne)",
+    scope:"ZHDK",
+    scopeClass:"zhdk",
+    color:"#9333ea",
+    details:"Dobowe i miesięczne bilety „Zasłużony Honorowy Dawca Krwi” ŁKA honorowane w pociągach KW. Strona KW podaje Łódź Kaliska przez Ostrów Wlkp., strona ŁKA: Łódź Fabryczna.",
+    coords:[[52.4021,16.9120],[51.9694,17.4981],[51.6486,17.8003],[51.7447,18.0811],[51.5947,18.7081],[51.6083,18.9261],[51.7549,19.4320],[51.7698,19.4695]]
+  },
+  {
+    id:"hon-pr-lka-waw",
+    name:"Łódź Fabryczna – Warszawa Gł. / Wsch.",
+    carriers:"POLREGIO ↔ ŁKA (wzajemne)",
+    scope:"ZHDK",
+    scopeClass:"zhdk",
+    color:"#db2777",
+    details:"Dobowe i sieciowe miesięczne ZHDK: IR w ŁKA Sprinter (Łódź Fabryczna – Warszawa Wschodnia) oraz ŁKA Sprinter w IR (Łódź Fabryczna – Warszawa Główna). W całym woj. łódzkim: REGIO ↔ ŁKA.",
+    coords:[[51.7698,19.4695],[51.9620,20.1450],[52.0530,20.4370],[52.1090,20.6230],[52.2195,20.9655],[52.2240,20.9809],[52.2285,21.0020],[52.2513,21.0525]]
+  },
+  {
+    id:"hon-ks-pr-kml-kat-krk",
+    name:"Katowice – Kraków Płaszów",
+    carriers:"KŚ ↔ POLREGIO oraz KŚ ↔ KMŁ",
+    scope:"HDK-ZDN",
+    scopeClass:"zdn",
+    color:"#f59e0b",
+    details:"Wzajemne honorowanie biletów dla Honorowych Dawców Krwi – Zasłużonych dla Zdrowia Narodu (20 l). Dla KMŁ → KŚ bez relacji z/do Kraków Lotnisko.",
+    coords:[[50.2576,19.0172],[50.2464,19.2972],[50.1590,19.4700],[50.1308,19.6352],[50.0685,19.9478],[50.0350,19.9747]]
+  },
+  {
+    id:"hon-jaworzno-krk",
+    name:"Jaworzno Szczakowa – Kraków Płaszów / Gł.",
+    carriers:"POLREGIO → KŚ oraz KMŁ → KŚ",
+    scope:"ZHDK",
+    scopeClass:"zhdk",
+    color:"#0284c7",
+    details:"Małopolski bilet dla ZHDK: wg KŚ (od 13.12.2026) wyłącznie Jaworzno Szczakowa – Kraków Płaszów (bez Kraków Lotnisko dla KMŁ); wg tabeli POLREGIO: Jaworzno Szczakowa – Kraków Główny.",
+    coords:[[50.2464,19.2972],[50.1590,19.4700],[50.1308,19.6352],[50.0685,19.9478],[50.0350,19.9747]]
+  },
+  {
+    id:"hon-ks-pr-zyw-zak",
+    name:"Żywiec – Sucha Beskidzka – Zakopane",
+    carriers:"KŚ ↔ POLREGIO",
+    scope:"ZHDK + ZDN",
+    scopeClass:"both",
+    color:"#d97706",
+    details:"Od 13.12.2026: HDK-ZDN honorowane wzajemnie (KŚ ↔ PR); Małopolski bilet dla ZHDK (dobowy i miesięczny) honorowany przez KŚ (PR → KŚ).",
+    coords:[[49.6847,19.1794],[49.6894,19.4075],[49.7406,19.5919],[49.5936,19.9278],[49.4767,20.0369],[49.3011,19.9628]]
+  },
+  {
+    id:"hon-ks-kml-sucha-zak",
+    name:"Sucha Beskidzka (Zamek) – Zakopane",
+    carriers:"KMŁ ↔ KŚ",
+    scope:"ZHDK + ZDN",
+    scopeClass:"both",
+    color:"#0d9488",
+    details:"Od 13.12.2026: HDK-ZDN honorowane wzajemnie (KMŁ ↔ KŚ); Małopolski bilet dla ZHDK honorowany w KŚ (KMŁ → KŚ). Bez relacji z/do Kraków Lotnisko.",
+    coords:[[49.7406,19.5919],[49.5936,19.9278],[49.4767,20.0369],[49.3011,19.9628]]
+  },
+  {
+    id:"hon-pr-kml-krk-kety",
+    name:"Kraków – Kęty (kolej + autobusy MLD)",
+    carriers:"POLREGIO ↔ KMŁ (wzajemne)",
+    scope:"ZHDK",
+    scopeClass:"zhdk",
+    color:"#16a34a",
+    details:"Wzajemne honorowanie od 13.12.2026 do 11.12.2027 (obejmuje Małopolski bilet dla ZHDK także w autobusach MLD/KMŁ na odcinku Kraków – Kęty).",
+    coords:[[50.0685,19.9478],[49.9730,19.8280],[49.8711,19.6886],[49.8830,19.4920],[49.8540,19.3390],[49.8800,19.2240]]
+  },
+  {
+    id:"hon-pr-kml-sedziszow",
+    name:"Sędziszów – Kraków Główny",
+    carriers:"POLREGIO ↔ KMŁ",
+    scope:"ZHDK + ZDN",
+    scopeClass:"both",
+    color:"#ea580c",
+    details:"KMŁ honoruje Małopolski bilet dla ZHDK / HDK-ZDN oraz Świętokrzyski bilet dla ZHDK; PR honoruje Małopolski bilet dla ZHDK / HDK-ZDN (nie dotyczy superREGIO).",
+    coords:[[50.5654,20.0540],[50.3560,20.0320],[50.0685,19.9478]]
+  },
+  {
+    id:"hon-pr-kml-podkarpacie",
+    name:"Czarna Tarnowska – Tarnów / Siepietnica – Gorlice",
+    carriers:"POLREGIO → KMŁ",
+    scope:"ZHDK",
+    scopeClass:"zhdk",
+    color:"#059669",
+    details:"KMŁ honoruje bilety wg „Taryfy podkarpackiej”, w tym „Podkarpacki bilet dla Zasłużonych Honorowych Dawców Krwi”.",
+    coords:[[50.0603,21.2486],[50.0053,20.9753]]
+  }
+];
+const honorowanieExtraSegments = [
+  {routeId:"hon-pr-kml-podkarpacie", coords:[[49.7550,21.2981],[49.6644,21.1625]]}
 ];
 
 const stationsByWoj = {
@@ -425,7 +523,7 @@ function getWojFromURL(){
   return slugToWoj[slugifyPL(r)]||null;
 }
 
-const map=L.map('map').setView([51.9, 19.3], 7);
+const map=L.map('map').setView([51.7, 19.3], 7);
 
 // Warstwy podkładowe + przełącznik
 const esriTopo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
@@ -452,10 +550,89 @@ L.control.layers({
 
 L.control.scale().addTo(map);
 
+// === WARSTWA HONOROWANIA BILETÓW HDK ===
+map.createPane('honPane');
+map.getPane('honPane').style.zIndex = 420;
+
+const honLayerGroup = L.layerGroup().addTo(map);
+const honLayersById = {};
+let honVisible = true;
+
+honorowanieRoutes.forEach((r) => {
+  const popupHtml = `<b>${r.name}</b><br><small><b>${r.carriers}</b> • ${r.scope}</small><br><small style="color:#475569">${r.details}</small>`;
+  const mainLine = L.polyline(r.coords, {
+    pane: 'honPane',
+    color: r.color,
+    weight: 7,
+    opacity: 0.55,
+    lineCap: 'round',
+    lineJoin: 'round'
+  }).bindPopup(popupHtml);
+  mainLine.addTo(honLayerGroup);
+
+  const groupLayers = [mainLine];
+  honorowanieExtraSegments.filter(x => x.routeId === r.id).forEach(seg => {
+    const extra = L.polyline(seg.coords, {
+      pane: 'honPane',
+      color: r.color,
+      weight: 7,
+      opacity: 0.55,
+      lineCap: 'round',
+      lineJoin: 'round'
+    }).bindPopup(popupHtml);
+    extra.addTo(honLayerGroup);
+    groupLayers.push(extra);
+  });
+
+  honLayersById[r.id] = {route: r, layers: groupLayers};
+});
+
+honorowanieHubs.forEach((h) => {
+  const icon = L.divIcon({
+    html: `<div style="width:11px; height:11px; background:${h.color}; border:2px solid #fff; transform:rotate(45deg); box-shadow:0 1px 3px rgba(0,0,0,0.45);"></div>`,
+    iconSize: [11, 11],
+    iconAnchor: [5.5, 5.5]
+  });
+  const m = L.marker([h.lat, h.lng], {icon, zIndexOffset: 150}).addTo(honLayerGroup);
+  m.bindTooltip(`${h.name} (węzeł honorowania HDK)`, {direction:'top', offset:[0,-6]});
+  m.bindPopup(`<b>${h.name}</b><br><small>miasto węzłowe honorowania biletów HDK</small>`);
+});
+
+function toggleHonLayer(){
+  const t = document.getElementById('honToggle');
+  honVisible = !honVisible;
+  if(honVisible){
+    map.addLayer(honLayerGroup);
+    t.classList.add('on');
+  } else {
+    map.removeLayer(honLayerGroup);
+    t.classList.remove('on');
+  }
+}
+
+function resetHonStyles(){
+  Object.values(honLayersById).forEach(({layers}) => {
+    layers.forEach(l => l.setStyle({weight: 7, opacity: 0.55}));
+  });
+}
+
+function focusHonRoute(id, btnEl){
+  if(!honVisible) toggleHonLayer();
+  resetHonStyles();
+  const entry = honLayersById[id];
+  if(!entry) return;
+  entry.layers.forEach(l => l.setStyle({weight: 10, opacity: 0.85}));
+  const bounds = L.featureGroup(entry.layers).getBounds();
+  map.fitBounds(bounds, {padding:[60,60]});
+  entry.layers[0].openPopup(bounds.getCenter());
+  document.querySelectorAll('.station-btn, .hon-route-btn').forEach(b=>b.classList.remove('active'));
+  if(btnEl) btnEl.classList.add('active');
+}
+
 // Linie przerywane — tylko przejazdy pomiędzy województwami
 const interWojPolylineRefs = [];
 interWojLines.forEach((tr)=>{
-  const layer = L.polyline(tr.coords, {color: tr.color, weight:4, opacity:0.9, dashArray: tr.dash}).addTo(map);
+  const layer = L.polyline(tr.coords, {color: tr.color, weight:3.5, opacity:0.95, dashArray: tr.dash}).addTo(map);
   layer.bindPopup(`<b>${tr.name}</b><br><small>${tr.pair} • taryfa: ${tr.woj}</small>`);
   interWojPolylineRefs.push({tr, layer});
 });
@@ -486,7 +663,7 @@ crossBorderStartStations.forEach((s)=>{
   startMarkerRefs.push({s, marker: m});
 });
 
-// Dedykowany pane dla OpenRailwayMap: nad wypełnieniem województw (400), wciąż pod markerami (600)
+// Dedykowany pane dla OpenRailwayMap: nad honorowaniem i konturami, wciąż pod markerami (600)
 map.createPane('railPane');
 map.getPane('railPane').style.zIndex = 450;
 map.getPane('railPane').style.pointerEvents = 'none';
@@ -569,19 +746,13 @@ const overpassMirrors = [
 ];
 
 function normName(s){
-  return String(s || '')
-    .toLowerCase()
-    .replace(/[–—]/g, '-')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return String(s || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
 }
-
 function getAliases(name){
   const list = stationNameAliases[name] ? [...stationNameAliases[name]] : [name];
   if(!list.includes(name)) list.push(name);
   return list;
 }
-
 function haversineKm(lat1, lng1, lat2, lng2){
   const R = 6371;
   const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -605,26 +776,22 @@ function applyStationCoords(newCoordsByKey){
       const hit = newCoordsByKey[k];
       if(!hit) return;
       registerMove(s.lat, s.lng, hit[0], hit[1]);
-      s.lat = hit[0];
-      s.lng = hit[1];
+      s.lat = hit[0]; s.lng = hit[1];
       const m = (markersByWoj[wojName] || [])[i];
       if(m) m.setLatLng(hit);
     });
   });
 
   [...malopolskieKML, ...malopolskiePOLREGIO].forEach((s)=>{
-    const k = keyFor(s);
-    const hit = newCoordsByKey[k];
+    const hit = newCoordsByKey[keyFor(s)];
     if(hit){ s.lat = hit[0]; s.lng = hit[1]; }
   });
 
   startMarkerRefs.forEach(({s, marker})=>{
-    const k = keyFor(s);
-    const hit = newCoordsByKey[k];
+    const hit = newCoordsByKey[keyFor(s)];
     if(!hit) return;
     registerMove(s.lat, s.lng, hit[0], hit[1]);
-    s.lat = hit[0];
-    s.lng = hit[1];
+    s.lat = hit[0]; s.lng = hit[1];
     marker.setLatLng(hit);
   });
 
@@ -672,14 +839,10 @@ async function fetchOverpassWithFallback(query, statusEl){
     const endpoint = overpassMirrors[i];
     const host = new URL(endpoint).hostname;
     statusEl.textContent = `Łączę z serwerem ${i+1}/${overpassMirrors.length} (${host})…`;
-
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 25000);
     try {
-      const resp = await fetch(`${endpoint}?data=${encodeURIComponent(query)}`, {
-        method: 'GET',
-        signal: controller.signal
-      });
+      const resp = await fetch(`${endpoint}?data=${encodeURIComponent(query)}`, {method: 'GET', signal: controller.signal});
       if(!resp.ok) throw new Error(`HTTP ${resp.status} (${host})`);
       return await resp.json();
     } catch(err){
@@ -696,25 +859,17 @@ async function snapStationsToOSM(){
   const btn = document.getElementById('osmSnapBtn');
   const status = document.getElementById('osmStatus');
   btn.disabled = true;
-
   try {
-    // Proste zapytanie bez regexów — dużo szybsze i niezawodne na wszystkich mirrorach
     const query = '[out:json][timeout:25];(node["railway"="station"]["name"](49.0,14.0,55.0,24.5);node["railway"="halt"]["name"](49.0,14.0,55.0,24.5););out body;';
     const json = await fetchOverpassWithFallback(query, status);
 
-    // Indeks stacji OSM po znormalizowanej nazwie
     const osmByName = new Map();
     (json.elements || []).forEach(el => {
       const rawName = el.tags?.name;
       if(!rawName || typeof el.lat !== 'number' || typeof el.lon !== 'number') return;
       const n = normName(rawName);
       if(!osmByName.has(n)) osmByName.set(n, []);
-      osmByName.get(n).push({
-        name: rawName,
-        railway: el.tags?.railway || '',
-        lat: el.lat,
-        lng: el.lon
-      });
+      osmByName.get(n).push({name: rawName, railway: el.tags?.railway || '', lat: el.lat, lng: el.lon});
     });
 
     const entries = collectAllStationEntries();
@@ -723,24 +878,17 @@ async function snapStationsToOSM(){
 
     entries.forEach(e => {
       const aliasesNorm = getAliases(e.name).map(normName);
-      let best = null;
-      let bestScore = Infinity;
-
+      let best = null, bestScore = Infinity;
       aliasesNorm.forEach((an, aliasIdx) => {
-        const candidates = osmByName.get(an) || [];
-        candidates.forEach(st => {
+        (osmByName.get(an) || []).forEach(st => {
           const dist = haversineKm(e.lat, e.lng, st.lat, st.lng);
           if(dist > 15) return;
           const score = dist + (st.railway === 'station' ? 0 : 0.08) + aliasIdx * 0.05;
           if(score < bestScore){ bestScore = score; best = st; }
         });
       });
-
-      if(best){
-        newCoordsByKey[e.key] = [best.lat, best.lng];
-      } else {
-        unmatched.push(e.name);
-      }
+      if(best) newCoordsByKey[e.key] = [best.lat, best.lng];
+      else unmatched.push(e.name);
     });
 
     applyStationCoords(newCoordsByKey);
@@ -784,10 +932,12 @@ function focusWoj(name, opts={}){
 }
 
 function showAll(){
+  resetHonStyles();
   if(allPolygonsGroup.getLayers().length>0){
     map.fitBounds(allPolygonsGroup.getBounds(), {padding:[20,20]});
     Object.entries(wojLayers).forEach(([n,l])=>{ l.setStyle(baseStyle); });
     document.querySelectorAll('.woj-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.station-btn, .hon-route-btn').forEach(b=>b.classList.remove('active'));
     document.querySelectorAll('.woj-sublist').forEach(s=>s.classList.remove('open'));
     document.querySelectorAll('.woj-btn').forEach(b=>b.classList.remove('expanded'));
   }
@@ -859,11 +1009,12 @@ wojewodztwaData.forEach((woj)=>{
       sBtn.innerHTML=`<div class="station-num" style="background:${s.color}">${num}</div><span>${s.name}</span>${rightTag}`;
       sBtn.onclick=(e)=>{
         e.stopPropagation();
+        resetHonStyles();
         const idx = unique.findIndex(u=> u.name===s.name && Math.abs(u.lat-s.lat)<0.005);
         const target = idx>=0 ? unique[idx] : s;
         map.flyTo([target.lat, target.lng], 14);
         if(idx>=0 && markersByWoj[woj.name][idx]) markersByWoj[woj.name][idx].openPopup();
-        document.querySelectorAll('.station-btn').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.station-btn, .hon-route-btn').forEach(b=>b.classList.remove('active'));
         sBtn.classList.add('active');
       };
       sub.appendChild(sBtn);
@@ -880,11 +1031,12 @@ wojewodztwaData.forEach((woj)=>{
       sBtn.innerHTML=`<div class="station-num" style="background:${s.color}">${num}</div><span>${s.name}</span>${rightTag}`;
       sBtn.onclick=(e)=>{
         e.stopPropagation();
+        resetHonStyles();
         const idx = unique.findIndex(u=> u.name===s.name && Math.abs(u.lat-s.lat)<0.005);
         const target = idx>=0 ? unique[idx] : s;
         map.flyTo([target.lat, target.lng], 14);
         if(idx>=0 && markersByWoj[woj.name][idx]) markersByWoj[woj.name][idx].openPopup();
-        document.querySelectorAll('.station-btn').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.station-btn, .hon-route-btn').forEach(b=>b.classList.remove('active'));
         sBtn.classList.add('active');
       };
       sub.appendChild(sBtn);
@@ -898,10 +1050,11 @@ wojewodztwaData.forEach((woj)=>{
       sBtn.innerHTML=`<div class="station-num" style="background:${s.color}">${label}</div><span>${s.name}</span>${outTag}`;
       sBtn.onclick=(e)=>{
         e.stopPropagation();
+        resetHonStyles();
         map.flyTo([s.lat, s.lng], 14);
         const m = (markersByWoj[woj.name]||[])[i];
         if(m) m.openPopup();
-        document.querySelectorAll('.station-btn').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.station-btn, .hon-route-btn').forEach(b=>b.classList.remove('active'));
         sBtn.classList.add('active');
       };
       sub.appendChild(sBtn);
@@ -923,6 +1076,58 @@ wojewodztwaData.forEach((woj)=>{
   };
   wojListContainer.appendChild(item);
 });
+
+// === SEKCJA HONOROWANIA BILETÓW HDK W MENU ===
+const divEl = document.createElement('div');
+divEl.className = 'section-divider';
+wojListContainer.appendChild(divEl);
+
+const honItem = document.createElement('div');
+honItem.className = 'woj-item';
+const honBtn = document.createElement('button');
+honBtn.className = 'woj-btn hon-btn';
+honBtn.innerHTML = `<div class="left"><div class="woj-dot"></div><span>Honorowanie biletów HDK</span></div><div class="right"><span class="badge">${honorowanieRoutes.length}</span><span class="chevron">▼</span></div>`;
+honItem.appendChild(honBtn);
+
+const honSub = document.createElement('div');
+honSub.className = 'woj-sublist open';
+honBtn.classList.add('expanded');
+
+const honNote = document.createElement('div');
+honNote.className = 'info-note';
+honNote.innerHTML = `<b>ZHDK</b> = I stopnia (15/18 l), <b>ZDN</b> = Zasłużony dla Zdrowia Narodu (20 l).<br>Brak stałego honorowania HDK: ŁKA↔KŚ, ŁKA↔KM, KW↔PR/KD, PR↔Arriva/IC/SKM/KM.`;
+honSub.appendChild(honNote);
+
+honorowanieRoutes.forEach(r => {
+  const rBtn = document.createElement('button');
+  rBtn.className = 'hon-route-btn';
+  rBtn.style.borderLeftColor = r.color;
+  rBtn.innerHTML = `
+    <div class="hon-route-top">
+      <span>${r.name}</span>
+      <span class="hon-pill ${r.scopeClass}">${r.scope}</span>
+    </div>
+    <div class="hon-route-meta">${r.carriers}</div>
+  `;
+  rBtn.onclick = (e) => {
+    e.stopPropagation();
+    focusHonRoute(r.id, rBtn);
+  };
+  honSub.appendChild(rBtn);
+});
+
+honItem.appendChild(honSub);
+honBtn.onclick = () => {
+  const isOpen = honSub.classList.contains('open');
+  if(isOpen){
+    honSub.classList.remove('open');
+    honBtn.classList.remove('expanded');
+  } else {
+    honSub.classList.add('open');
+    honBtn.classList.add('expanded');
+  }
+};
+wojListContainer.appendChild(honItem);
 
 loadCachedOSMCoords();
 loadContours();
