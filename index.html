@@ -56,6 +56,9 @@
   .info-note{font-size:10.5px; line-height:1.4; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; margin-left:14px}
   .footer{padding:10px; border-top:1px solid #e2e8f0; display:flex; flex-direction:column; gap:8px}
   .btn{padding:8px; border-radius:12px; border:1px solid #e2e8f0; background:#fff; font-size:11px; font-weight:600; cursor:pointer; width:100%}
+  .btn:hover{background:#f8fafc}
+  .btn:disabled{opacity:0.6; cursor:wait}
+  .osm-status{font-size:10px; color:#64748b; text-align:center; min-height:13px}
   .toggle-row{display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:11px; font-weight:600}
   .switch{position:relative; width:36px; height:20px; background:#cbd5e1; border-radius:10px; cursor:pointer; transition:0.2s}
   .switch.on{background:#0f172a}
@@ -74,18 +77,21 @@
   <div class="content" id="woj-list"></div>
   <div class="footer">
     <div class="toggle-row"><span>Warstwa RailMaps</span><div class="switch" id="railToggle" onclick="toggleRailMaps()"><div class="switch-dot"></div></div></div>
+    <button class="btn" id="osmSnapBtn" onclick="snapStationsToOSM()">Dopasuj stacje do OSM (kolejowe)</button>
+    <div class="osm-status" id="osmStatus"></div>
     <button class="btn" onclick="showAll()">Pokaż całość</button>
   </div>
 </div>
 <script>
 const FORCED_WOJ = "";
+const OSM_CACHE_KEY = "hdk_osm_station_coords_v1";
 
 // === 1. LUBELSKIE (od 01.01.2027, POLREGIO — lubelskie.pl) ===
 const lubelskieStations = [
-  {name:"Dęblin", lat:51.5647, lng:21.8497, color:"#059669"},
+  {name:"Dęblin", lat:51.564444, lng:21.852778, color:"#059669"},
   {name:"Potok Kraśnicki", lat:50.8189, lng:22.1783, color:"#059669"},
-  {name:"Krynka Łukowska", lat:51.9950, lng:22.3100, color:"#059669"},
-  {name:"Siedliska Tomaszowskie", lat:50.3030, lng:23.5500, color:"#059669"},
+  {name:"Krynka Łukowska", lat:51.9994, lng:22.2994, color:"#059669"},
+  {name:"Siedliska Tomaszowskie", lat:50.3033, lng:23.5494, color:"#059669"},
 ];
 
 // === 2. LUBUSKIE (od 03.08.2026, POLREGIO) ===
@@ -135,7 +141,7 @@ const malopolskieKML = [
 const malopolskiePOLREGIO = [
   {name:"Wałki", lat:50.050303, lng:21.142506, color:"#16a34a", carrier:"POLREGIO"},
   {name:"Jasło", lat:49.7375, lng:21.471111, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"podkarpackie"},
-  {name:"Żywiec", lat:49.6850, lng:19.1806, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"śląskie"},
+  {name:"Żywiec", lat:49.6847, lng:19.1794, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"śląskie"},
   {name:"Bielsko-Biała Główna", lat:49.829739, lng:19.044897, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"śląskie"},
   {name:"Czechowice-Dziedzice", lat:49.914894, lng:19.005244, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"śląskie"},
   {name:"Jaworzno Szczakowa", lat:50.246389, lng:19.297222, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"śląskie"},
@@ -236,20 +242,20 @@ const warminskoStations = [
 // === 12. WIELKOPOLSKIE (KW — W-ZHDK+ZDP) ===
 const wielkopolskieStations = [
   {name:"Krzyż", lat:52.8769, lng:16.0056, color:"#4f46e5"},
-  {name:"Szydłowo Krajeńskie", lat:53.1567, lng:16.6189, color:"#4f46e5"},
-  {name:"Lotyń", lat:53.5419, lng:16.8439, color:"#4f46e5"},
+  {name:"Szydłowo Krajeńskie", lat:53.1558, lng:16.6186, color:"#4f46e5"},
+  {name:"Lotyń", lat:53.5425, lng:16.8439, color:"#4f46e5"},
   {name:"Lipka Krajeńska", lat:53.4950, lng:17.2439, color:"#4f46e5"},
   {name:"Wyrzysk Osiek", lat:53.1497, lng:17.2692, color:"#4f46e5"},
-  {name:"Panigródz", lat:52.9680, lng:17.3720, color:"#4f46e5"},
+  {name:"Panigródz", lat:52.9689, lng:17.3672, color:"#4f46e5"},
   {name:"Turzynów", lat:52.2300, lng:18.9800, color:"#4f46e5"},
   {name:"Radliczyce", lat:51.7200, lng:18.2886, color:"#4f46e5"},
-  {name:"Łęka Opatowska", lat:51.2244, lng:18.0811, color:"#4f46e5"},
+  {name:"Łęka Opatowska", lat:51.2247, lng:18.0844, color:"#4f46e5"},
   {name:"Pawłów Wlkp.", lat:51.4044, lng:17.6194, color:"#4f46e5"},
-  {name:"Zduny", lat:51.6442, lng:17.3811, color:"#4f46e5"},
-  {name:"Rawicz", lat:51.6089, lng:16.8489, color:"#4f46e5"},
-  {name:"Lasocice", lat:51.8386, lng:16.4536, color:"#4f46e5"},
-  {name:"Zbąszyń", lat:52.2533, lng:15.9250, color:"#4f46e5"},
-  {name:"Wydartowo", lat:52.5892, lng:17.8936, color:"#6b7280", outOfWoj:true, wojOut:"kujawsko-pomorskie"},
+  {name:"Zduny", lat:51.6414, lng:17.3728, color:"#4f46e5"},
+  {name:"Rawicz", lat:51.6083, lng:16.8489, color:"#4f46e5"},
+  {name:"Lasocice", lat:51.8422, lng:16.4547, color:"#4f46e5"},
+  {name:"Zbąszyń", lat:52.2539, lng:15.9286, color:"#4f46e5"},
+  {name:"Wydartowo", lat:52.6112, lng:17.9041, color:"#6b7280", outOfWoj:true, wojOut:"kujawsko-pomorskie"},
 ];
 
 // === STACJE POCZĄTKOWE LINII WYCHODZĄCYCH POZA WOJEWÓDZTWO ===
@@ -264,7 +270,7 @@ const crossBorderStartStations = [
   {name:"Hucisko", lat:49.689444, lng:19.4075, color:"#16a34a", woj:"Małopolskie", targets:"→ Żywiec"},
   {name:"Kłobuck", lat:50.907778, lng:18.923611, color:"#dc2626", woj:"Śląskie", targets:"→ Chorzew Siemkowice"},
   {name:"Końskie", lat:51.1967, lng:20.4139, color:"#c2410c", woj:"Świętokrzyskie", targets:"→ Petrykozy"},
-  {name:"Trzemeszno", lat:52.5625, lng:17.8261, color:"#4f46e5", woj:"Wielkopolskie", targets:"→ Wydartowo"},
+  {name:"Trzemeszno", lat:52.5706, lng:17.8169, color:"#4f46e5", woj:"Wielkopolskie", targets:"→ Wydartowo"},
 ];
 
 // === TYLKO PRZEJAZDY POMIĘDZY WOJEWÓDZTWAMI ===
@@ -302,7 +308,7 @@ const interWojLines = [
   {name:"Kęty Podlesie → Bielsko-Biała Główna", pair:"MA ↔ SL", woj:"Małopolskie", color:"#16a34a", dash:"8,8",
     coords:[[49.878056,19.196944],[49.829739,19.044897]]},
   {name:"Hucisko → Żywiec", pair:"MA ↔ SL", woj:"Małopolskie", color:"#16a34a", dash:"8,8",
-    coords:[[49.689444,19.4075],[49.6850,19.1806]]},
+    coords:[[49.689444,19.4075],[49.6847,19.1794]]},
 
   // Podkarpackie ↔ Małopolskie
   {name:"Czarna Tarnowska → Tarnów", pair:"PK ↔ MA", woj:"Podkarpackie", color:"#16a34a", dash:"8,8",
@@ -338,9 +344,9 @@ const interWojLines = [
   {name:"Wielbark → Chorzele", pair:"WM ↔ MZ", woj:"Warmińsko-Mazurskie", color:"#0e7490", dash:"8,10",
     coords:[[53.398611,20.952778],[53.279778,20.942167]]},
 
-  // Wielkopolskie ↔ Kujawsko-Pomorskie
+  // Wielkopolskie ↔ Kujawsko-Pomorskie (wzdłuż linii 353)
   {name:"Trzemeszno → Wydartowo", pair:"WP ↔ KP", woj:"Wielkopolskie", color:"#4f46e5", dash:"8,8",
-    coords:[[52.5625,17.8261],[52.5892,17.8936]]},
+    coords:[[52.5706,17.8169],[52.5765,17.8355],[52.5815,17.8600],[52.5870,17.8875],[52.6000,17.8965],[52.6112,17.9041]]},
 ];
 
 const stationsByWoj = {
@@ -447,20 +453,24 @@ L.control.layers({
 L.control.scale().addTo(map);
 
 // Linie przerywane — tylko przejazdy pomiędzy województwami
+const interWojPolylineRefs = [];
 interWojLines.forEach((tr)=>{
   const layer = L.polyline(tr.coords, {color: tr.color, weight:4, opacity:0.9, dashArray: tr.dash}).addTo(map);
   layer.bindPopup(`<b>${tr.name}</b><br><small>${tr.pair} • taryfa: ${tr.woj}</small>`);
+  interWojPolylineRefs.push({tr, layer});
 });
 
 // Znaczniki stacji początkowych dla linii wychodzących poza województwo
+const startMarkerRefs = [];
 crossBorderStartStations.forEach((s)=>{
+  let m;
   if(s.ringAroundExisting){
     const ringIcon = L.divIcon({
       html:`<div style="width:36px; height:36px; border-radius:50%; border:3px solid ${s.color}; background:rgba(255,255,255,0.2); box-shadow:0 0 0 2px #fff;"></div>`,
       iconSize:[36,36],
       iconAnchor:[18,18]
     });
-    const m = L.marker([s.lat, s.lng], {icon: ringIcon, zIndexOffset: -50}).addTo(map);
+    m = L.marker([s.lat, s.lng], {icon: ringIcon, zIndexOffset: -50}).addTo(map);
     m.bindTooltip(`${s.name} (początek linii ${s.targets})`, {direction:'top', offset:[0,-14]});
     m.bindPopup(`<b>${s.name}</b><br><small>stacja początkowa linii poza woj. (${s.woj})</small><br><small>${s.targets}</small>`);
   } else {
@@ -469,10 +479,11 @@ crossBorderStartStations.forEach((s)=>{
       iconSize:[14,14],
       iconAnchor:[7,7]
     });
-    const m = L.marker([s.lat, s.lng], {icon: startIcon, zIndexOffset: 300}).addTo(map);
+    m = L.marker([s.lat, s.lng], {icon: startIcon, zIndexOffset: 300}).addTo(map);
     m.bindTooltip(`${s.name} (${s.woj})`, {direction:'top', offset:[0,-8]});
     m.bindPopup(`<b>${s.name}</b><br><small>stacja początkowa linii poza woj. (${s.woj})</small><br><small>${s.targets}</small>`);
   }
+  startMarkerRefs.push({s, marker: m});
 });
 
 // Dedykowany pane dla OpenRailwayMap: nad wypełnieniem województw (400), wciąż pod markerami (600)
@@ -534,6 +545,190 @@ Object.entries(stationsByWoj).forEach(([wojName, list])=>{
     markersByWoj[wojName].push(m);
   });
 });
+
+// === DOPASOWANIE ZNACZNIKÓW DO RZECZYWISTYCH STACJI KOLEJOWYCH Z OSM (Overpass API) ===
+const stationNameAliases = {
+  "Kostrzyn nad Odrą": ["Kostrzyn", "Kostrzyn nad Odrą"],
+  "Jaworzno koło Wielunia": ["Jaworzno"],
+  "Potok Kraśnicki": ["Potok Kraśnicki", "Potok"],
+  "Siedliska Tomaszowskie": ["Siedliska Tomaszowskie", "Siedliska"],
+  "Ostrowite koło Jabłonowa": ["Ostrowite koło Jabłonowa", "Ostrowite k. Jabłonowa", "Ostrowite"],
+  "Pawłów Wlkp.": ["Pawłów Wielkopolski", "Pawłów Wlkp."],
+  "Wielowieś (Tarnobrzeg)": ["Tarnobrzeg Wielowieś", "Wielowieś"],
+  "Wieliczka Rynek-Kopalnia": ["Wieliczka Rynek-Kopalnia", "Wieliczka Rynek Kopalnia"],
+  "Bielsko-Biała Główna": ["Bielsko-Biała Główna", "Bielsko-Biała"],
+  "Częstochowa": ["Częstochowa", "Częstochowa Osobowa"],
+  "Krzyż": ["Krzyż"]
+};
+
+function getAliases(name){
+  const list = stationNameAliases[name] ? [...stationNameAliases[name]] : [name];
+  if(!list.includes(name)) list.push(name);
+  return list;
+}
+
+function escapeOverpassRegex(str){
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/"/g, '');
+}
+
+function haversineKm(lat1, lng1, lat2, lng2){
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function applyStationCoords(newCoordsByKey){
+  // newCoordsByKey: { "name|roundLat|roundLng": [lat, lng] }
+  const moves = [];
+  const registerMove = (oldLat, oldLng, newLat, newLng) => {
+    if(Math.abs(oldLat - newLat) > 0.00001 || Math.abs(oldLng - newLng) > 0.00001){
+      moves.push({oldLat, oldLng, newLat, newLng});
+    }
+  };
+  const keyFor = (s) => `${s.name}|${s.lat.toFixed(3)}|${s.lng.toFixed(3)}`;
+
+  // 1. Stacje graniczne
+  Object.entries(stationsByWoj).forEach(([wojName, list])=>{
+    list.forEach((s, i)=>{
+      const k = keyFor(s);
+      const hit = newCoordsByKey[k];
+      if(!hit) return;
+      registerMove(s.lat, s.lng, hit[0], hit[1]);
+      s.lat = hit[0];
+      s.lng = hit[1];
+      const m = (markersByWoj[wojName] || [])[i];
+      if(m) m.setLatLng(hit);
+    });
+  });
+
+  // 2. Małopolskie listy KMŁ / POLREGIO (dla flyTo z menu)
+  [...malopolskieKML, ...malopolskiePOLREGIO].forEach((s)=>{
+    const k = keyFor(s);
+    const hit = newCoordsByKey[k];
+    if(hit){ s.lat = hit[0]; s.lng = hit[1]; }
+  });
+
+  // 3. Stacje początkowe linii międzywojewódzkich
+  startMarkerRefs.forEach(({s, marker})=>{
+    const k = keyFor(s);
+    const hit = newCoordsByKey[k];
+    if(!hit) return;
+    registerMove(s.lat, s.lng, hit[0], hit[1]);
+    s.lat = hit[0];
+    s.lng = hit[1];
+    marker.setLatLng(hit);
+  });
+
+  // 4. Przesuń dopasowane wierzchołki linii przerywanych
+  if(moves.length > 0){
+    interWojPolylineRefs.forEach(({tr, layer})=>{
+      let changed = false;
+      tr.coords = tr.coords.map(([lat, lng])=>{
+        const mv = moves.find(m => Math.abs(m.oldLat - lat) < 0.0005 && Math.abs(m.oldLng - lng) < 0.0005);
+        if(mv){ changed = true; return [mv.newLat, mv.newLng]; }
+        return [lat, lng];
+      });
+      if(changed) layer.setLatLngs(tr.coords);
+    });
+  }
+}
+
+function collectAllStationEntries(){
+  const entries = [];
+  const added = new Set();
+  const push = (s) => {
+    const k = `${s.name}|${s.lat.toFixed(3)}|${s.lng.toFixed(3)}`;
+    if(!added.has(k)){ added.add(k); entries.push({key: k, name: s.name, lat: s.lat, lng: s.lng}); }
+  };
+  Object.values(stationsByWoj).forEach(list => list.forEach(push));
+  crossBorderStartStations.forEach(push);
+  return entries;
+}
+
+function loadCachedOSMCoords(){
+  try {
+    const raw = localStorage.getItem(OSM_CACHE_KEY);
+    if(!raw) return;
+    const data = JSON.parse(raw);
+    if(data && typeof data === 'object'){
+      applyStationCoords(data);
+      const st = document.getElementById('osmStatus');
+      if(st) st.textContent = `Załadowano z pamięci: ${Object.keys(data).length} stacji OSM`;
+    }
+  } catch(e){}
+}
+
+async function snapStationsToOSM(){
+  const btn = document.getElementById('osmSnapBtn');
+  const status = document.getElementById('osmStatus');
+  btn.disabled = true;
+  status.textContent = "Pobieram stacje kolejowe z OpenStreetMap…";
+
+  try {
+    const entries = collectAllStationEntries();
+    const allAliasSet = new Set();
+    entries.forEach(e => getAliases(e.name).forEach(a => allAliasSet.add(a)));
+    const regexAlt = [...allAliasSet].map(escapeOverpassRegex).join('|');
+    const query = `[out:json][timeout:30];(node["railway"~"^(station|halt)$"]["name"~"^(${regexAlt})$",i](49.0,14.0,55.0,24.5);way["railway"~"^(station|halt)$"]["name"~"^(${regexAlt})$",i](49.0,14.0,55.0,24.5););out center;`;
+
+    const resp = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+      body: 'data=' + encodeURIComponent(query)
+    });
+    if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const json = await resp.json();
+
+    const osmStations = (json.elements || []).map(el => {
+      const lat = el.type === 'node' ? el.lat : el.center?.lat;
+      const lng = el.type === 'node' ? el.lon : el.center?.lon;
+      return {
+        name: el.tags?.name || '',
+        railway: el.tags?.railway || '',
+        lat,
+        lng
+      };
+    }).filter(x => x.name && typeof x.lat === 'number' && typeof x.lng === 'number');
+
+    const newCoordsByKey = {};
+    const unmatched = [];
+
+    entries.forEach(e => {
+      const aliasesLower = getAliases(e.name).map(a => a.toLowerCase());
+      let best = null;
+      let bestScore = Infinity;
+
+      osmStations.forEach(st => {
+        if(!aliasesLower.includes(st.name.toLowerCase())) return;
+        const dist = haversineKm(e.lat, e.lng, st.lat, st.lng);
+        if(dist > 15) return;
+        const isExact = st.name.toLowerCase() === aliasesLower[0];
+        const score = dist + (st.railway === 'station' ? 0 : 0.08) + (isExact ? 0 : 0.05);
+        if(score < bestScore){ bestScore = score; best = st; }
+      });
+
+      if(best){
+        newCoordsByKey[e.key] = [best.lat, best.lng];
+      } else {
+        unmatched.push(e.name);
+      }
+    });
+
+    applyStationCoords(newCoordsByKey);
+    try { localStorage.setItem(OSM_CACHE_KEY, JSON.stringify(newCoordsByKey)); } catch(e){}
+
+    const matchedCount = Object.keys(newCoordsByKey).length;
+    status.textContent = `Dopasowano: ${matchedCount}/${entries.length} stacji OSM` + (unmatched.length ? ` (szczegóły w F12)` : '');
+    if(unmatched.length) console.info('Stacje niedopasowane w OSM:', unmatched);
+  } catch(err){
+    console.warn('Overpass API error:', err);
+    status.textContent = "Błąd połączenia z Overpass API (spróbuj ponownie za chwilę)";
+  } finally {
+    btn.disabled = false;
+  }
+}
 
 // Kontury województw
 const wojLayers={};
@@ -623,7 +818,7 @@ wojewodztwaData.forEach((woj)=>{
   if(woj.name==="Małopolskie"){
     const unique = malopolskieUniqueForMap;
     const getMNumber = (station) => {
-      const idx = unique.findIndex(u=> u.name===station.name && Math.abs(u.lat-station.lat)<0.0001);
+      const idx = unique.findIndex(u=> u.name===station.name && Math.abs(u.lat-station.lat)<0.005);
       return idx>=0 ? "M"+(idx+1) : "?";
     };
     const headerKML=document.createElement('div');
@@ -637,8 +832,9 @@ wojewodztwaData.forEach((woj)=>{
       sBtn.innerHTML=`<div class="station-num" style="background:${s.color}">${num}</div><span>${s.name}</span>${rightTag}`;
       sBtn.onclick=(e)=>{
         e.stopPropagation();
-        map.flyTo([s.lat,s.lng],12);
-        const idx = unique.findIndex(u=> u.name===s.name && Math.abs(u.lat-s.lat)<0.0001);
+        const idx = unique.findIndex(u=> u.name===s.name && Math.abs(u.lat-s.lat)<0.005);
+        const target = idx>=0 ? unique[idx] : s;
+        map.flyTo([target.lat, target.lng], 14);
         if(idx>=0 && markersByWoj[woj.name][idx]) markersByWoj[woj.name][idx].openPopup();
         document.querySelectorAll('.station-btn').forEach(b=>b.classList.remove('active'));
         sBtn.classList.add('active');
@@ -657,8 +853,9 @@ wojewodztwaData.forEach((woj)=>{
       sBtn.innerHTML=`<div class="station-num" style="background:${s.color}">${num}</div><span>${s.name}</span>${rightTag}`;
       sBtn.onclick=(e)=>{
         e.stopPropagation();
-        map.flyTo([s.lat,s.lng],12);
-        const idx = unique.findIndex(u=> u.name===s.name && Math.abs(u.lat-s.lat)<0.0001);
+        const idx = unique.findIndex(u=> u.name===s.name && Math.abs(u.lat-s.lat)<0.005);
+        const target = idx>=0 ? unique[idx] : s;
+        map.flyTo([target.lat, target.lng], 14);
         if(idx>=0 && markersByWoj[woj.name][idx]) markersByWoj[woj.name][idx].openPopup();
         document.querySelectorAll('.station-btn').forEach(b=>b.classList.remove('active'));
         sBtn.classList.add('active');
@@ -674,7 +871,7 @@ wojewodztwaData.forEach((woj)=>{
       sBtn.innerHTML=`<div class="station-num" style="background:${s.color}">${label}</div><span>${s.name}</span>${outTag}`;
       sBtn.onclick=(e)=>{
         e.stopPropagation();
-        map.flyTo([s.lat,s.lng],12);
+        map.flyTo([s.lat, s.lng], 14);
         const m = (markersByWoj[woj.name]||[])[i];
         if(m) m.openPopup();
         document.querySelectorAll('.station-btn').forEach(b=>b.classList.remove('active'));
@@ -700,6 +897,7 @@ wojewodztwaData.forEach((woj)=>{
   wojListContainer.appendChild(item);
 });
 
+loadCachedOSMCoords();
 loadContours();
 setTimeout(()=>{map.invalidateSize();},400);
 </script>
