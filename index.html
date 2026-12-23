@@ -736,6 +736,7 @@ const stationNameAliases = {
   "Bielsko-Biała Główna": ["Bielsko-Biała Główna", "Bielsko-Biała"],
   "Warszawa Główna": ["Warszawa Główna", "Warszawa Główna Osobowa"],
   "Częstochowa": ["Częstochowa", "Częstochowa Osobowa"],
+  "Panigródz": ["Panigródz", "Panigródź", "Panigrodz"],
   "Krzyż": ["Krzyż"]
 };
 
@@ -842,12 +843,17 @@ function parseOverpassResponse(text){
     if(json.remark && (!json.elements || json.elements.length === 0)){
       throw new Error(`Overpass: ${json.remark}`);
     }
-    return (json.elements || []).map(el => ({
-      name: el.tags?.name || '',
-      railway: el.tags?.railway || '',
-      lat: el.lat,
-      lng: el.lon
-    })).filter(x => x.name && typeof x.lat === 'number' && typeof x.lng === 'number');
+    return (json.elements || []).map(el => {
+      const activeRail = el.tags?.railway || '';
+      const disusedRail = el.tags?.['disused:railway'] || '';
+      return {
+        name: el.tags?.name || '',
+        railway: activeRail || disusedRail,
+        disused: !activeRail && !!disusedRail,
+        lat: el.lat,
+        lng: el.lon
+      };
+    }).filter(x => x.name && typeof x.lat === 'number' && typeof x.lng === 'number');
   }
   if(trimmed.startsWith('<')){
     const doc = new DOMParser().parseFromString(trimmed, 'application/xml');
@@ -857,14 +863,15 @@ function parseOverpassResponse(text){
       nodes.forEach(n => {
         const lat = parseFloat(n.getAttribute('lat'));
         const lng = parseFloat(n.getAttribute('lon'));
-        let name = '', railway = '';
+        let name = '', activeRail = '', disusedRail = '';
         n.querySelectorAll('tag').forEach(t => {
           const k = t.getAttribute('k');
           if(k === 'name') name = t.getAttribute('v') || '';
-          if(k === 'railway') railway = t.getAttribute('v') || '';
+          if(k === 'railway') activeRail = t.getAttribute('v') || '';
+          if(k === 'disused:railway') disusedRail = t.getAttribute('v') || '';
         });
         if(name && Number.isFinite(lat) && Number.isFinite(lng)){
-          out.push({name, railway, lat, lng});
+          out.push({name, railway: activeRail || disusedRail, disused: !activeRail && !!disusedRail, lat, lng});
         }
       });
       if(out.length > 0) return out;
@@ -912,7 +919,7 @@ async function snapStationsToOSM(){
   const status = document.getElementById('osmStatus');
   btn.disabled = true;
   try {
-    const query = '[out:json][timeout:35];(node["railway"="station"]["name"](49.0,14.0,55.0,24.5);node["railway"="halt"]["name"](49.0,14.0,55.0,24.5););out body;';
+    const query = '[out:json][timeout:35];(node["railway"="station"]["name"](49.0,14.0,55.0,24.5);node["railway"="halt"]["name"](49.0,14.0,55.0,24.5);node["disused:railway"="station"]["name"](49.0,14.0,55.0,24.5);node["disused:railway"="halt"]["name"](49.0,14.0,55.0,24.5););out body;';
     const osmStations = await fetchOverpassWithFallback(query, status);
 
     const osmByName = new Map();
@@ -933,7 +940,7 @@ async function snapStationsToOSM(){
         (osmByName.get(an) || []).forEach(st => {
           const dist = haversineKm(e.lat, e.lng, st.lat, st.lng);
           if(dist > 15) return;
-          const score = dist + (st.railway === 'station' ? 0 : 0.08) + aliasIdx * 0.05;
+          const score = dist + (st.disused ? 1.5 : 0) + (st.railway === 'station' ? 0 : 0.08) + aliasIdx * 0.05;
           if(score < bestScore){ bestScore = score; best = st; }
         });
       });
