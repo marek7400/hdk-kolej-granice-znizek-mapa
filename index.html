@@ -118,17 +118,17 @@
 <div id="sidebar">
   <div class="header">
     <h1>Granice zniżek dla HDK.<br>Spis województw:</h1>
-    <p>● stacja graniczna &nbsp; ○ początek odcinka międzywoj.<br>┄┄ odcinki poza woj. (do/z) &nbsp; ━ honorowanie HDK</p>
+    <p>● stacja graniczna &nbsp; ○ stacja początkowa / węzłowa linii<br>┄┄ odcinki poza woj. / rozszerzenia &nbsp; ━ honorowanie HDK</p>
     <div class="legend-codes">
       <b>PR</b> POLREGIO · <b>KM</b> Koleje Mazowieckie · <b>KMŁ</b> Koleje Małopolskie<br>
       <b>KŚ</b> Koleje Śląskie · <b>KW</b> Koleje Wielkopolskie · <b>ŁKA</b> ŁKA<br>
-      <b>→</b> kierunek taryfy / honorowania &nbsp; <b>↔</b> honorowanie wzajemne
+      <b>→</b> kierunek taryfy / honorowania &nbsp; <b>↔</b> kierunek dwustronny
     </div>
   </div>
   <div class="content" id="woj-list"></div>
   <div class="footer">
-    <div class="toggle-row"><span>Etykiety przewoźników (kliknij po info)</span><div class="switch on" id="lblToggle" onclick="toggleLabels()"><div class="switch-dot"></div></div></div>
-    <div class="toggle-row"><span>Linie honorowania HDK (kliknij po info)</span><div class="switch on" id="honToggle" onclick="toggleHonLayer()"><div class="switch-dot"></div></div></div>
+    <div class="toggle-row"><span>Etykiety przewoźników</span><div class="switch on" id="lblToggle" onclick="toggleLabels()"><div class="switch-dot"></div></div></div>
+    <div class="toggle-row"><span>Linie honorowania HDK</span><div class="switch on" id="honToggle" onclick="toggleHonLayer()"><div class="switch-dot"></div></div></div>
     <div class="toggle-row"><span>Warstwa RailMaps</span><div class="switch" id="railToggle" onclick="toggleRailMaps()"><div class="switch-dot"></div></div></div>
     <button class="btn" onclick="showAll()">Pokaż całość</button>
   </div>
@@ -162,7 +162,7 @@ const lubuskieStations = [
   {name:"Zgorzelec", lat:51.1401724, lng:15.0030407, color:"#6b7280", outOfWoj:true, wojOut:"dolnośląskie", routeInfo:"POLREGIO: Iłowa Żagańska ↔ Węgliniec ↔ Zgorzelec"},
 ];
 
-// === 3. ŁÓDZKIE (od 14.12.2025, POLREGIO; współrzędne OSM) ===
+// === 3. ŁÓDZKIE (od 14.12.2025, POLREGIO + ŁKA; współrzędne OSM) ===
 const lodzkieStations = [
   {name:"Bobry", lat:51.0287211, lng:19.4048156, color:"#e11d48"},
   {name:"Petrykozy", lat:51.2955197, lng:20.3633991, color:"#e11d48"},
@@ -209,8 +209,8 @@ malopolskieStations.forEach(s=>{
 // === 5. MAZOWIECKIE (od 01.01.2027, Koleje Mazowieckie — stacje graniczne) ===
 const mazowieckieStations = [
   {name:"Skierniewice", lat:51.9653, lng:20.1436, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie", routeInfo:"KM: Radziwiłłów Mazowiecki ↔ Skierniewice"},
-  {name:"Łowicz Główny", lat:52.1059859, lng:19.9546226, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie", routeInfo:"KM: Sochaczew ↔ Łowicz Główny"},
-  {name:"Kutno", lat:52.2275799, lng:19.3485111, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie", routeInfo:"KM: Gostynin ↔ Kutno"},
+  {name:"Łowicz Główny", lat:52.1059859, lng:19.9546226, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie", routeInfo:"KM: Sochaczew ↔ Łowicz Główny ↔ Kutno (RE31/RE3)"},
+  {name:"Kutno", lat:52.2275799, lng:19.3485111, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie", routeInfo:"KM: Gostynin ↔ Kutno ↔ Łowicz Główny (RE31/RE3)"},
   {name:"Sierpc", lat:52.8479423, lng:19.653855, color:"#15803d"},
   {name:"Działdowo", lat:53.2388575, lng:20.1673188, color:"#6b7280", outOfWoj:true, wojOut:"warmińsko-mazurskie", routeInfo:"KM: Mława ↔ Działdowo"},
   {name:"Szczytno", lat:53.5603715, lng:20.9977623, color:"#6b7280", outOfWoj:true, wojOut:"warmińsko-mazurskie", routeInfo:"KM: Chorzele ↔ Wielbark ↔ Szczytno"},
@@ -262,7 +262,7 @@ const podlaskieStations = [
   {name:"Ostrołęka", lat:53.0561608, lng:21.6171129, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie", routeInfo:"POLREGIO: Śniadowo ↔ Ostrołęka"},
 ];
 
-// === 9. ŚLĄSKIE (od 01.09.2026, KŚ — do ostatniej stacji w granicach państwa; współrzędne OSM) ===
+// === 9. ŚLĄSKIE (od 01.09.2026, KŚ — do ostatniej stacji w granicach państwa + S82 Zduńska Wola) ===
 const slaskieStations = [
   {name:"Częstochowa", lat:50.8084279, lng:19.1209688, color:"#dc2626"},
   {name:"Chorzew Siemkowice", lat:51.2096366, lng:18.9411517, color:"#dc2626"},
@@ -276,9 +276,10 @@ const slaskieStations = [
   {name:"Oświęcim", lat:50.0420749, lng:19.2003711, color:"#dc2626"},
   {name:"Zawiercie", lat:50.4806373, lng:19.4231622, color:"#dc2626"},
   {name:"Sosnowiec Główny", lat:50.27895, lng:19.1263859, color:"#dc2626"},
+  {name:"Zduńska Wola", lat:51.61136, lng:18.94721, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie", routeInfo:"Koleje Śląskie (S82, HDK-ZDN): Chorzów Batory – Kłobuck – Chorzew Siemkowice – Zduńska Wola"},
 ];
 
-// === 10. ŚWIĘTOKRZYSKIE (od 01.04.2026, POLREGIO; współrzędne OSM) ===
+// === 10. ŚWIĘTOKRZYSKIE (od 01.04.2026, POLREGIO + Połaniec od 02.01.2027) ===
 const swietokrzyskieStations = [
   {name:"Sandomierz", lat:50.6602949, lng:21.7652498, color:"#ea580c"},
   {name:"Skarżysko-Kamienna", lat:51.1161949, lng:20.8820061, color:"#ea580c"},
@@ -321,10 +322,12 @@ const wielkopolskieStations = [
   {name:"Wydartowo", lat:52.6110482, lng:17.9038241, color:"#6b7280", outOfWoj:true, wojOut:"kujawsko-pomorskie", routeInfo:"KW: Trzemeszno ↔ Wydartowo"},
 ];
 
-// === STACJE POCZĄTKOWE LINII WYCHODZĄCYCH POZA WOJEWÓDZTWO ===
+// === STACJE POCZĄTKOWE / WĘZŁOWE NOWYCH LINII ===
 const crossBorderStartStations = [
   {name:"Łódź Fabryczna", lat:51.7695535, lng:19.4696108, color:"#e11d48", woj:"Łódzkie", carrier:"POLREGIO", targets:"→ Warszawa Wschodnia, Warszawa Główna"},
   {name:"Łódź Kaliska", lat:51.757822, lng:19.4305417, color:"#f43f5e", woj:"Łódzkie", carrier:"POLREGIO", targets:"→ Warszawa Gdańska"},
+  {name:"Tomaszów Mazowiecki", lat:51.545833, lng:20.034167, color:"#e11d48", woj:"Łódzkie", carrier:"ŁKA", targets:"→ Opoczno → Końskie → Skarżysko-Kamienna (– Kielce w weekendy)"},
+  {name:"Opoczno (linia 25)", lat:51.373333, lng:20.269722, color:"#e11d48", woj:"Łódzkie", carrier:"ŁKA / POLREGIO", targets:"Tomaszów Mazowiecki ↔ Opoczno ↔ Skarżysko-Kamienna"},
   {name:"Kozłów", lat:50.4754328, lng:20.0124789, color:"#2563eb", woj:"Małopolskie", carrier:"KMŁ / POLREGIO", targets:"→ Sędziszów"},
   {name:"Biecz", lat:49.7328492, lng:21.2638564, color:"#2563eb", woj:"Małopolskie", carrier:"KMŁ / POLREGIO", targets:"→ Jasło"},
   {name:"Trzebinia", lat:50.1541226, lng:19.4529565, color:"#2563eb", woj:"Małopolskie", carrier:"KMŁ / POLREGIO", targets:"→ Jaworzno Szczakowa"},
@@ -333,7 +336,7 @@ const crossBorderStartStations = [
   {name:"Hucisko", lat:49.6885245, lng:19.4074103, color:"#16a34a", woj:"Małopolskie", carrier:"POLREGIO", targets:"→ Żywiec"},
   // Mazowieckie (KM)
   {name:"Radziwiłłów Mazowiecki", lat:52.0226, lng:20.3208, color:"#15803d", woj:"Mazowieckie", carrier:"KM", targets:"→ Skierniewice"},
-  {name:"Sochaczew", lat:52.2128, lng:20.2378, color:"#15803d", woj:"Mazowieckie", carrier:"KM", targets:"→ Łowicz Główny"},
+  {name:"Sochaczew", lat:52.2128, lng:20.2378, color:"#15803d", woj:"Mazowieckie", carrier:"KM", targets:"→ Łowicz Główny ↔ Kutno"},
   {name:"Gostynin", lat:52.4319, lng:19.4628, color:"#15803d", woj:"Mazowieckie", carrier:"KM", targets:"→ Kutno"},
   {name:"Mława", lat:53.1128, lng:20.3636, color:"#15803d", woj:"Mazowieckie", carrier:"KM", targets:"→ Działdowo"},
   {name:"Chorzele", lat:53.2818911, lng:20.939551, color:"#15803d", woj:"Mazowieckie", carrier:"KM", targets:"→ Wielbark → Szczytno", ringAroundExisting:true},
@@ -342,14 +345,17 @@ const crossBorderStartStations = [
   {name:"Życzyn", lat:51.6308, lng:21.7519, color:"#15803d", woj:"Mazowieckie", carrier:"KM", targets:"→ Dęblin"},
   {name:"Szydłowiec", lat:51.2228, lng:20.9036, color:"#15803d", woj:"Mazowieckie", carrier:"KM", targets:"→ Skarżysko-Kamienna"},
   {name:"Przysucha", lat:51.3842, lng:20.6306, color:"#15803d", woj:"Mazowieckie", carrier:"KM", targets:"→ Drzewica"},
-  // Pozostałe
-  {name:"Kłobuck", lat:50.9089907, lng:18.9234568, color:"#dc2626", woj:"Śląskie", carrier:"KŚ", targets:"→ Chorzew Siemkowice"},
-  {name:"Końskie", lat:51.1902037, lng:20.422849, color:"#c2410c", woj:"Świętokrzyskie", carrier:"POLREGIO", targets:"→ Petrykozy"},
+  // Pozostałe + Świętokrzyskie (Kielce–Połaniec / ŁKA)
+  {name:"Kłobuck", lat:50.9089907, lng:18.9234568, color:"#dc2626", woj:"Śląskie", carrier:"KŚ (S82)", targets:"→ Chorzew Siemkowice → Zduńska Wola"},
+  {name:"Końskie", lat:51.1902037, lng:20.422849, color:"#c2410c", woj:"Świętokrzyskie / Łódzkie", carrier:"POLREGIO / ŁKA", targets:"PR: → Petrykozy · ŁKA: Opoczno ↔ Skarżysko-Kam."},
+  {name:"Kielce Główne", lat:50.8742892, lng:20.6180, color:"#ea580c", woj:"Świętokrzyskie", carrier:"POLREGIO / ŁKA", targets:"PR (od 02.01.2027): → Staszów → Połaniec · ŁKA: weekendy"},
+  {name:"Włoszczowice", lat:50.650556, lng:20.585833, color:"#ea580c", woj:"Świętokrzyskie", carrier:"POLREGIO", targets:"Kielce Główne ↔ Włoszczowice ↔ Staszów ↔ Połaniec"},
+  {name:"Staszów", lat:50.551944, lng:21.158333, color:"#ea580c", woj:"Świętokrzyskie", carrier:"POLREGIO", targets:"Kielce Główne ↔ Staszów ↔ Połaniec (od 02.01.2027)"},
+  {name:"Połaniec", lat:50.438611, lng:21.308333, color:"#ea580c", woj:"Świętokrzyskie", carrier:"POLREGIO", targets:"Kielce Główne ↔ Staszów ↔ Połaniec (od 02.01.2027)"},
   {name:"Trzemeszno", lat:52.569871, lng:17.8178353, color:"#4f46e5", woj:"Wielkopolskie", carrier:"KW", targets:"→ Wydartowo"},
 ];
 
-// === PRZEJAZDY POMIĘDZY WOJEWÓDZTWAMI (z regulaminów ofert taryfowych) ===
-// Strzałka (→) na mapie pokazuje, z którego województwa taryfa wychodzi poza jego granice; przejazd obowiązuje do/z.
+// === PRZEJAZDY POMIĘDZY WOJEWÓDZTWAMI + NOWE TRASY PRZEWOŹNIKÓW ===
 const interWojLines = [
   {name:"Stare Bielice → Krzyż", pair:"LU ↔ WP", woj:"Lubuskie", carrier:"POLREGIO", label:"PR (LU) →", color:"#7c3aed", dash:"8,8", labelT:0.42, dense:true,
     coords:[[52.8534514,15.9217607],[52.8776425,16.0194221]]},
@@ -358,13 +364,20 @@ const interWojLines = [
   {name:"Iłowa Żagańska → Węgliniec → Zgorzelec", pair:"LU ↔ DŚ", woj:"Lubuskie", carrier:"POLREGIO", label:"PR (LU) →", color:"#7c3aed", dash:"10,6", labelT:0.45, arrowTs:[0.26, 0.80],
     coords:[[51.5020926,15.1886395],[51.2901013,15.2229659],[51.1401724,15.0030407]]},
 
+  // Łódzkie: POLREGIO (Łódź–Warszawa) + ŁKA (linia 25 Tomaszów–Opoczno–Końskie–Skarżysko–Kielce)
   {name:"Łódź Fabryczna → Warszawa Wschodnia", pair:"ŁD ↔ MZ", woj:"Łódzkie", carrier:"POLREGIO (REGIO / IR)", label:"PR (ŁD) →", color:"#e11d48", dash:"8,8", labelT:0.30, arrowTs:[0.18, 0.56, 0.85],
     coords:[[51.7695535,19.4696108],[51.7685,19.522],[51.7536,19.8129],[51.962,20.145],[52.053,20.437],[52.109,20.623],[52.166,20.802],[52.219489,20.965518],[52.2285,21.002],[52.2515889,21.0523678]]},
   {name:"Łódź Fabryczna → Warszawa Główna", pair:"ŁD ↔ MZ", woj:"Łódzkie", carrier:"POLREGIO (REGIO / IR)", label:"PR (ŁD) →", color:"#be123c", dash:"12,6", hideLabel:true, arrowTs:[0.90],
     coords:[[51.7695535,19.4696108],[51.7685,19.522],[51.7536,19.8129],[51.962,20.145],[52.109,20.623],[52.219489,20.965518],[52.2250393,20.9850425]]},
   {name:"Łódź Kaliska → Warszawa Gdańska", pair:"ŁD ↔ MZ", woj:"Łódzkie", carrier:"POLREGIO (REGIO / IR)", label:"PR (ŁD) →", color:"#f43f5e", dash:"6,8", labelT:0.36, arrowTs:[0.22, 0.68],
     coords:[[51.757822,19.4305417],[51.855,19.406],[52.020,19.600],[52.1059859,19.9546226],[52.221,20.244],[52.196,20.621],[52.219489,20.965518],[52.2590955,20.9923588]]},
+  {name:"Tomaszów Maz. → Opoczno → Końskie → Skarżysko-Kamienna", pair:"ŁD ↔ ŚK", woj:"Łódzkie", carrier:"ŁKA (linia 25)", label:"ŁKA →", color:"#e11d48", dash:"9,6", labelT:0.22, arrowTs:[0.38, 0.85],
+    coords:[[51.545833,20.034167],[51.373333,20.269722],[51.2955197,20.3633991],[51.1902037,20.422849],[51.1161949,20.8820061]]},
+  {name:"Skarżysko-Kamienna → Kielce Główne (ŁKA weekendy)", pair:"ŁD → ŚK (weekendy)", woj:"Łódzkie", carrier:"ŁKA (przedłużenie weekendowe)", label:"ŁKA (weekendy)", color:"#f97316", dash:"4,8", labelT:0.50, arrowTs:[0.78], dense:true,
+    note:"Weekendowe przedłużenie ŁKA z Łodzi/Opoczna/Końskich do Kielc Głównych (czasowo skrócone do Skarżyska-Kamiennej z uwagi na modernizację linii nr 8).",
+    coords:[[51.1161949,20.8820061],[50.8742892,20.6180]]},
 
+  // Małopolskie
   {name:"Kozłów → Sędziszów", pair:"MA ↔ ŚK", woj:"Małopolskie", carrier:"KMŁ / POLREGIO", label:"KMŁ/PR →", color:"#2563eb", dash:"8,8", labelT:0.46, dense:true,
     coords:[[50.4754328,20.0124789],[50.5658817,20.0548996]]},
   {name:"Biecz → Jasło", pair:"MA ↔ PK", woj:"Małopolskie", carrier:"KMŁ / POLREGIO", label:"KMŁ/PR →", color:"#2563eb", dash:"8,8", labelT:0.46, dense:true,
@@ -385,6 +398,9 @@ const interWojLines = [
     coords:[[52.0226,20.3208],[51.9653,20.1436]]},
   {name:"Sochaczew → Łowicz Główny", pair:"MZ ↔ ŁD", woj:"Mazowieckie", carrier:"Koleje Mazowieckie", label:"KM →", color:"#15803d", dash:"8,8", labelT:0.48, dense:true,
     coords:[[52.2128,20.2378],[52.1059859,19.9546226]]},
+  {name:"Łowicz Główny ↔ Kutno (RE31/RE3)", pair:"MZ (przez ŁD)", woj:"Mazowieckie", carrier:"Koleje Mazowieckie (RE31/RE3)", label:"KM (RE31/RE3) ↔", color:"#15803d", dash:"8,8", labelT:0.50, arrowTs:[0.22, 0.78],
+    note:"Pociągi przyspieszone Kolei Mazowieckich (Warszawa – Sochaczew – Łowicz Gł. – Kutno – Gostynin – Płock).",
+    coords:[[52.1059859,19.9546226],[52.2275799,19.3485111]]},
   {name:"Gostynin → Kutno", pair:"MZ ↔ ŁD", woj:"Mazowieckie", carrier:"Koleje Mazowieckie", label:"KM →", color:"#15803d", dash:"8,8", labelT:0.46,
     coords:[[52.4319,19.4628],[52.2275799,19.3485111]]},
   {name:"Przysucha → Drzewica", pair:"MZ ↔ ŁD", woj:"Mazowieckie", carrier:"Koleje Mazowieckie", label:"KM →", color:"#15803d", dash:"8,8", labelT:0.46, dense:true,
@@ -422,15 +438,19 @@ const interWojLines = [
   {name:"Śniadowo → Ostrołęka", pair:"PD ↔ MZ", woj:"Podlaskie", carrier:"POLREGIO", label:"PR (PD) →", color:"#0284c7", dash:"12,6", labelT:0.46,
     coords:[[53.0438544,21.9909336],[53.0561608,21.6171129]]},
 
-  // Śląskie (KŚ)
-  {name:"Kłobuck → Chorzew Siemkowice", pair:"SL ↔ ŁD", woj:"Śląskie", carrier:"Koleje Śląskie", label:"KŚ →", color:"#dc2626", dash:"8,8", labelT:0.48,
-    coords:[[50.9089907,18.9234568],[51.2096366,18.9411517]]},
+  // Śląskie (KŚ — linia S82 Chorzów Batory – Zduńska Wola)
+  {name:"Kłobuck → Chorzew Siemkowice → Zduńska Wola", pair:"SL ↔ ŁD", woj:"Śląskie", carrier:"Koleje Śląskie (S82, HDK-ZDN)", label:"KŚ (ZDN) →", color:"#dc2626", dash:"8,8", labelT:0.50, arrowTs:[0.22, 0.76],
+    note:"Linia S82 Kolei Śląskich (Chorzów Batory – Zduńska Wola, oferta HDK-ZDN 20 l).",
+    coords:[[50.9089907,18.9234568],[51.2096366,18.9411517],[51.5890637,18.9947769],[51.61136,18.94721]]},
 
-  // Świętokrzyskie (PR)
+  // Świętokrzyskie (PR: granice + od 02.01.2027 Kielce–Staszów–Połaniec)
   {name:"Włoszczowa Północ → Opoczno Południe", pair:"ŚK ↔ ŁD", woj:"Świętokrzyskie", carrier:"POLREGIO", label:"PR (ŚK) →", color:"#ea580c", dash:"10,8", labelT:0.46,
     coords:[[50.8563947,19.9460452],[51.3591831,20.2324376]]},
   {name:"Końskie → Petrykozy", pair:"ŚK ↔ ŁD", woj:"Świętokrzyskie", carrier:"POLREGIO", label:"PR (ŚK) →", color:"#c2410c", dash:"8,8", labelT:0.44, dense:true,
     coords:[[51.1902037,20.422849],[51.2955197,20.3633991]]},
+  {name:"Kielce Główne ↔ Włoszczowice ↔ Staszów ↔ Połaniec", pair:"ŚK (od 02.01.2027)", woj:"Świętokrzyskie", carrier:"POLREGIO (ŚK)", label:"PR (Połaniec, od 02.01.2027)", color:"#ea580c", dash:"6,6", labelT:0.54, arrowTs:[0.32, 0.84],
+    note:"Nowe połączenie POLREGIO od 2 stycznia 2027 r. (6 par pociągów dziennie wewnątrz woj. świętokrzyskiego — linie nr 70 i 75).",
+    coords:[[50.8742892,20.6180],[50.650556,20.585833],[50.551944,21.158333],[50.438611,21.308333]]},
 
   // Warmińsko-Mazurskie (PR)
   {name:"Wielbark → Chorzele", pair:"WM ↔ MZ", woj:"Warmińsko-Mazurskie", carrier:"POLREGIO", label:"PR (WM) →", color:"#0e7490", dash:"8,10", labelT:0.44, dense:true,
@@ -604,7 +624,7 @@ const wojPrefix = {
 const wojCarriers = {
   "Lubelskie": "PR",
   "Lubuskie": "PR",
-  "Łódzkie": "PR",
+  "Łódzkie": "PR / ŁKA",
   "Małopolskie": "KMŁ / PR",
   "Mazowieckie": "KM",
   "Opolskie": "PR",
@@ -619,9 +639,11 @@ const wojCarriers = {
 const wojInfoNotes = {
   "Lubelskie": "Obowiązuje od 01.01.2027 r. (POLREGIO) — źródło: lubelskie.pl.",
   "Lubuskie": "Obowiązuje od 03.08.2026 r. (POLREGIO). Linie międzywoj.: Stare Bielice/Drawiny–Krzyż (WP) oraz Iłowa Żagańska–Węgliniec–Zgorzelec (DŚ).",
-  "Mazowieckie": "Obowiązuje od 01.01.2027 r. (Koleje Mazowieckie) — wszystkie pociągi KM (bez komercyjnych) i ZKA (bez autobusu stacja Modlin – Lotnisko Modlin).",
+  "Łódzkie": "Obowiązuje od 14.12.2025 r. (POLREGIO). Ponadto ŁKA („Bilet ŁKA dla ZHDK”) kursuje na linii nr 25 przez Opoczno i Końskie do Skarżyska-Kamiennej (w weekendy docelowo do Kielc Gł. — czasowo skrócone na czas modernizacji LK8).",
+  "Mazowieckie": "Obowiązuje od 01.01.2027 r. (Koleje Mazowieckie) — wszystkie pociągi KM (bez komercyjnych), w tym Łowicz Gł. – Kutno (RE31/RE3), oraz ZKA (bez autobusu stacja Modlin – Lotnisko Modlin).",
   "Podlaskie": "Obowiązuje od 14.12.2025 r. (POLREGIO — ulga handlowa 30% dla ZHDK na bilety jednorazowe).",
-  "Śląskie": "Obowiązuje od 01.09.2026 r. (Koleje Śląskie — oferta HDK-ZDN „wyłącznie do ostatniej stacji w granicach państwa”, bez pociągów komercyjnych). W PDF brak spisu stacji granicznych — zachowano listę pomocniczą.",
+  "Śląskie": "Obowiązuje od 01.09.2026 r. (Koleje Śląskie — oferta HDK-ZDN „wyłącznie do ostatniej stacji w granicach państwa”, bez pociągów komercyjnych), w tym linia S82 Chorzów Batory – Zduńska Wola.",
+  "Świętokrzyskie": "Obowiązuje od 01.04.2026 r. (POLREGIO). Od 02.01.2027 r. POLREGIO uruchamia linię Kielce Gł. – Staszów – Połaniec (wewnątrz woj. świętokrzyskiego).",
   "Wielkopolskie": "Koleje Wielkopolskie (oferta W-ZHDK+ZDP). Stacja Krzyż wymieniona w PDF w 2 kierunkach."
 };
 
@@ -794,7 +816,6 @@ honorowanieRoutes.forEach((r) => {
     }
   });
 
-  // Etykieta honorowania na linii
   if(r.mapLabel){
     const pt = getPointAndAngle(r.coords, r.labelT ?? 0.5);
     L.marker([pt.lat, pt.lng], {
@@ -857,13 +878,13 @@ function focusHonRoute(id, btnEl){
   if(btnEl) btnEl.classList.add('active');
 }
 
-// === LINIE PRZERYWANE (odcinki międzywojewódzkie + strzałki kierunku + etykiety przewoźnika) ===
+// === LINIE PRZERYWANE (odcinki międzywojewódzkie + potwierdzone trasy przewoźników) ===
 interWojLines.forEach((tr)=>{
-  const popupHtml = `<b>${tr.name}</b><br><small><b>${tr.carrier}</b> • ${tr.pair}</small><br><small style="color:#475569">Taryfa woj. ${tr.woj} — zniżka obowiązuje na tym odcinku w obie strony (do/z).</small>`;
+  const desc = tr.note || `Taryfa woj. ${tr.woj} — zniżka obowiązuje na tym odcinku w obie strony (do/z).`;
+  const popupHtml = `<b>${tr.name}</b><br><small><b>${tr.carrier}</b> • ${tr.pair}</small><br><small style="color:#475569">${desc}</small>`;
   const layer = L.polyline(tr.coords, {color: tr.color, weight:3.5, opacity:0.95, dashArray: tr.dash}).addTo(map);
   layer.bindPopup(popupHtml);
 
-  // Strzałki wskazujące kierunek wyjścia taryfy poza województwo
   const arrowTs = tr.arrowTs || [0.76];
   arrowTs.forEach(t => {
     const pt = getPointAndAngle(tr.coords, t);
@@ -874,7 +895,6 @@ interWojLines.forEach((tr)=>{
     }).addTo(map);
   });
 
-  // Etykieta z przewoźnikiem i kierunkiem
   if(!tr.hideLabel && tr.label){
     const lpt = getPointAndAngle(tr.coords, tr.labelT ?? 0.45);
     L.marker([lpt.lat, lpt.lng], {
@@ -884,7 +904,7 @@ interWojLines.forEach((tr)=>{
   }
 });
 
-// Znaczniki stacji początkowych dla linii wychodzących poza województwo
+// Znaczniki stacji początkowych / węzłowych linii
 crossBorderStartStations.forEach((s)=>{
   const carrierTxt = s.carrier ? ` • <b>${s.carrier}</b>` : '';
   if(s.ringAroundExisting){
@@ -895,7 +915,7 @@ crossBorderStartStations.forEach((s)=>{
     });
     const m = L.marker([s.lat, s.lng], {icon: ringIcon, zIndexOffset: -50}).addTo(map);
     m.bindTooltip(`${s.name} — ${s.carrier} (${s.targets})`, {direction:'top', offset:[0,-14]});
-    m.bindPopup(`<b>${s.name}</b><br><small>początek odcinka poza woj. (${s.woj})${carrierTxt}</small><br><small>${s.targets}</small>`);
+    m.bindPopup(`<b>${s.name}</b><br><small>węzeł / początek odcinka (${s.woj})${carrierTxt}</small><br><small>${s.targets}</small>`);
   } else {
     const startIcon = L.divIcon({
       html:`<div style="background:#fff; width:14px; height:14px; border-radius:50%; border:3.5px solid ${s.color}; box-shadow:0 1px 4px rgba(0,0,0,0.4);"></div>`,
@@ -904,7 +924,7 @@ crossBorderStartStations.forEach((s)=>{
     });
     const m = L.marker([s.lat, s.lng], {icon: startIcon, zIndexOffset: 300}).addTo(map);
     m.bindTooltip(`${s.name} — ${s.carrier} (${s.woj})`, {direction:'top', offset:[0,-8]});
-    m.bindPopup(`<b>${s.name}</b><br><small>początek odcinka poza woj. (${s.woj})${carrierTxt}</small><br><small>${s.targets}</small>`);
+    m.bindPopup(`<b>${s.name}</b><br><small>stacja na trasie (${s.woj})${carrierTxt}</small><br><small>${s.targets}</small>`);
   }
 });
 
