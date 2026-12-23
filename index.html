@@ -474,14 +474,39 @@ crossBorderStartStations.forEach((s)=>{
   }
 });
 
-// Warstwa OpenRailwayMap
-const railMapsLayer=L.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',{attribution:'© OpenRailwayMap', maxZoom:18, opacity:0.8});
-let railMapsVisible=false;
+// Dedykowany pane dla OpenRailwayMap: zawsze nad podkładem (200), pod liniami tras (400) i markerami (600)
+map.createPane('railPane');
+map.getPane('railPane').style.zIndex = 350;
+
+const railMapsLayer = L.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png', {
+  pane: 'railPane',
+  attribution: '&copy; OpenRailwayMap',
+  subdomains: 'abc',
+  maxZoom: 19,
+  opacity: 0.9
+});
+
+let railErrorLogged = false;
+railMapsLayer.on('tileerror', (e) => {
+  if (!railErrorLogged) {
+    railErrorLogged = true;
+    console.warn('OpenRailwayMap — błąd ładowania kafelka:', e.tile?.src, e.error);
+  }
+});
+
+let railMapsVisible = false;
 function toggleRailMaps(){
-  const t=document.getElementById('railToggle');
-  railMapsVisible=!railMapsVisible;
-  if(railMapsVisible){ map.addLayer(railMapsLayer); t.classList.add('on'); }
-  else { map.removeLayer(railMapsLayer); t.classList.remove('on'); }
+  const t = document.getElementById('railToggle');
+  railMapsVisible = !railMapsVisible;
+  railErrorLogged = false;
+  if(railMapsVisible){
+    map.addLayer(railMapsLayer);
+    railMapsLayer.bringToFront();
+    t.classList.add('on');
+  } else {
+    map.removeLayer(railMapsLayer);
+    t.classList.remove('on');
+  }
 }
 
 // Znaczniki stacji granicznych
