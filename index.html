@@ -69,8 +69,6 @@
   .footer{padding:10px; border-top:1px solid #e2e8f0; display:flex; flex-direction:column; gap:7px}
   .btn{padding:8px; border-radius:12px; border:1px solid #e2e8f0; background:#fff; font-size:11px; font-weight:600; cursor:pointer; width:100%}
   .btn:hover{background:#f8fafc}
-  .btn:disabled{opacity:0.6; cursor:wait}
-  .osm-status{font-size:10px; color:#64748b; text-align:center; min-height:13px; line-height:1.3}
   .toggle-row{display:flex; align-items:center; justify-content:space-between; padding:7px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:11px; font-weight:600}
   .switch{position:relative; width:36px; height:20px; background:#cbd5e1; border-radius:10px; cursor:pointer; transition:0.2s}
   .switch.on{background:#0f172a}
@@ -90,76 +88,73 @@
   <div class="footer">
     <div class="toggle-row"><span>Linie honorowania HDK</span><div class="switch on" id="honToggle" onclick="toggleHonLayer()"><div class="switch-dot"></div></div></div>
     <div class="toggle-row"><span>Warstwa RailMaps</span><div class="switch" id="railToggle" onclick="toggleRailMaps()"><div class="switch-dot"></div></div></div>
-    <button class="btn" id="osmSnapBtn" onclick="snapStationsToOSM()">Dopasuj stacje do OSM (kolejowe)</button>
-    <div class="osm-status" id="osmStatus"></div>
     <button class="btn" onclick="showAll()">Pokaż całość</button>
   </div>
 </div>
 <script>
 const FORCED_WOJ = "";
-const OSM_CACHE_KEY = "hdk_osm_station_coords_v1";
 
-// === 1. LUBELSKIE (od 01.01.2027, POLREGIO — lubelskie.pl) ===
+// === 1. LUBELSKIE (od 01.01.2027, POLREGIO — lubelskie.pl; współrzędne OSM) ===
 const lubelskieStations = [
-  {name:"Dęblin", lat:51.564444, lng:21.852778, color:"#059669"},
-  {name:"Potok Kraśnicki", lat:50.8189, lng:22.1783, color:"#059669"},
-  {name:"Krynka Łukowska", lat:51.9994, lng:22.2994, color:"#059669"},
-  {name:"Siedliska Tomaszowskie", lat:50.3033, lng:23.5494, color:"#059669"},
+  {name:"Dęblin", lat:51.5797762, lng:21.8317701, color:"#059669"},
+  {name:"Potok Kraśnicki", lat:50.7966033, lng:22.1633143, color:"#059669"},
+  {name:"Krynka Łukowska", lat:52.006707, lng:22.3757786, color:"#059669"},
+  {name:"Siedliska Tomaszowskie", lat:50.2615995, lng:23.5543712, color:"#059669"},
 ];
 
-// === 2. LUBUSKIE (od 03.08.2026, POLREGIO) ===
+// === 2. LUBUSKIE (od 03.08.2026, POLREGIO; współrzędne OSM) ===
 const lubuskieStations = [
-  {name:"Kostrzyn nad Odrą", lat:52.5895, lng:14.6451, color:"#7c3aed"},
-  {name:"Dobiegniew", lat:52.9708, lng:15.7583, color:"#7c3aed"},
-  {name:"Drawiny", lat:52.9032, lng:15.9633, color:"#7c3aed"},
-  {name:"Stare Bielice", lat:52.848333, lng:15.920833, color:"#7c3aed"},
-  {name:"Zbąszynek", lat:52.2423, lng:15.8157, color:"#7c3aed"},
-  {name:"Bytom Odrzański", lat:51.7308, lng:15.8233, color:"#7c3aed"},
-  {name:"Leszno Górne", lat:51.4756, lng:15.6142, color:"#7c3aed"},
-  {name:"Iłowa Żagańska", lat:51.5018, lng:15.2033, color:"#7c3aed"},
-  {name:"Zasieki", lat:51.7353, lng:14.6692, color:"#7c3aed"},
-  {name:"Gubin", lat:51.9488, lng:14.7406, color:"#7c3aed"},
-  {name:"Słubice", lat:52.3506, lng:14.5595, color:"#7c3aed"},
-  {name:"Krzyż", lat:52.8769, lng:16.0056, color:"#6b7280", outOfWoj:true, wojOut:"wielkopolskie"},
-  {name:"Węgliniec", lat:51.2904, lng:15.2236, color:"#6b7280", outOfWoj:true, wojOut:"dolnośląskie"},
-  {name:"Zgorzelec", lat:51.1497, lng:15.0084, color:"#6b7280", outOfWoj:true, wojOut:"dolnośląskie"},
+  {name:"Kostrzyn nad Odrą", lat:52.5913607, lng:14.6469745, color:"#7c3aed"},
+  {name:"Dobiegniew", lat:52.9689728, lng:15.7454273, color:"#7c3aed"},
+  {name:"Drawiny", lat:52.896849, lng:15.9504624, color:"#7c3aed"},
+  {name:"Stare Bielice", lat:52.8534514, lng:15.9217607, color:"#7c3aed"},
+  {name:"Zbąszynek", lat:52.2426128, lng:15.8181758, color:"#7c3aed"},
+  {name:"Bytom Odrzański", lat:51.7267573, lng:15.8198902, color:"#7c3aed"},
+  {name:"Leszno Górne", lat:51.4668793, lng:15.616048, color:"#7c3aed"},
+  {name:"Iłowa Żagańska", lat:51.5020926, lng:15.1886395, color:"#7c3aed"},
+  {name:"Zasieki", lat:51.7355239, lng:14.6692651, color:"#7c3aed"},
+  {name:"Gubin", lat:51.9785114, lng:14.7213628, color:"#7c3aed"},
+  {name:"Słubice", lat:52.3360723, lng:14.5953534, color:"#7c3aed"},
+  {name:"Krzyż", lat:52.8776425, lng:16.0194221, color:"#6b7280", outOfWoj:true, wojOut:"wielkopolskie"},
+  {name:"Węgliniec", lat:51.2901013, lng:15.2229659, color:"#6b7280", outOfWoj:true, wojOut:"dolnośląskie"},
+  {name:"Zgorzelec", lat:51.1401724, lng:15.0030407, color:"#6b7280", outOfWoj:true, wojOut:"dolnośląskie"},
 ];
 
-// === 3. ŁÓDZKIE (od 14.12.2025, POLREGIO) ===
+// === 3. ŁÓDZKIE (od 14.12.2025, POLREGIO; współrzędne OSM) ===
 const lodzkieStations = [
-  {name:"Bobry", lat:51.027472, lng:19.403944, color:"#e11d48"},
-  {name:"Petrykozy", lat:51.295833, lng:20.363333, color:"#e11d48"},
-  {name:"Opoczno Południe", lat:51.360556, lng:20.234167, color:"#e11d48"},
-  {name:"Ostrowy", lat:52.299444, lng:19.191667, color:"#e11d48"},
-  {name:"Skalmierz", lat:51.704722, lng:18.416389, color:"#e11d48"},
-  {name:"Dzietrzniki", lat:51.108611, lng:18.614444, color:"#e11d48"},
-  {name:"Ważne Młyny", lat:51.0939, lng:19.1150, color:"#e11d48"},
-  {name:"Warszawa Główna", lat:52.224046, lng:20.980866, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
-  {name:"Warszawa Gdańska", lat:52.259096, lng:20.993134, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
-  {name:"Warszawa Wschodnia", lat:52.251274, lng:21.052459, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
+  {name:"Bobry", lat:51.0287211, lng:19.4048156, color:"#e11d48"},
+  {name:"Petrykozy", lat:51.2955197, lng:20.3633991, color:"#e11d48"},
+  {name:"Opoczno Południe", lat:51.3591831, lng:20.2324376, color:"#e11d48"},
+  {name:"Ostrowy", lat:52.2988559, lng:19.1922922, color:"#e11d48"},
+  {name:"Skalmierz", lat:51.6972854, lng:18.4302591, color:"#e11d48"},
+  {name:"Dzietrzniki", lat:51.1170771, lng:18.6148014, color:"#e11d48"},
+  {name:"Ważne Młyny", lat:51.0392773, lng:19.1467752, color:"#e11d48"},
+  {name:"Warszawa Główna", lat:52.2250393, lng:20.9850425, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
+  {name:"Warszawa Gdańska", lat:52.2590955, lng:20.9923588, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
+  {name:"Warszawa Wschodnia", lat:52.2515889, lng:21.0523678, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
 ];
 
-// === 4. MAŁOPOLSKIE (od 13.12.2026, KMŁ + POLREGIO) ===
+// === 4. MAŁOPOLSKIE (od 13.12.2026, KMŁ + POLREGIO; współrzędne OSM) ===
 const malopolskieKML = [
-  {name:"Tarnów", lat:50.005278, lng:20.975278, color:"#2563eb", carrier:"KMŁ"},
-  {name:"Krynica-Zdrój", lat:49.41, lng:20.9575, color:"#2563eb", carrier:"KMŁ"},
-  {name:"Jasło", lat:49.7375, lng:21.471111, color:"#2563eb", carrier:"KMŁ", outOfWoj:true, wojOut:"podkarpackie"},
-  {name:"Wieliczka Rynek-Kopalnia", lat:49.985294, lng:20.057517, color:"#2563eb", carrier:"KMŁ"},
-  {name:"Sędziszów", lat:50.565381, lng:20.053997, color:"#2563eb", carrier:"KMŁ", outOfWoj:true, wojOut:"świętokrzyskie"},
-  {name:"Zakopane", lat:49.301111, lng:19.962778, color:"#2563eb", carrier:"KMŁ"},
-  {name:"Czechowice-Dziedzice", lat:49.914894, lng:19.005244, color:"#2563eb", carrier:"KMŁ", outOfWoj:true, wojOut:"śląskie"},
-  {name:"Jaworzno Szczakowa", lat:50.246389, lng:19.297222, color:"#2563eb", carrier:"KMŁ", outOfWoj:true, wojOut:"śląskie"},
-  {name:"Kraków Lotnisko", lat:50.071056, lng:19.802139, color:"#2563eb", carrier:"KMŁ"},
+  {name:"Tarnów", lat:50.0052884, lng:20.9751174, color:"#2563eb", carrier:"KMŁ"},
+  {name:"Krynica-Zdrój", lat:49.4096311, lng:20.9571479, color:"#2563eb", carrier:"KMŁ"},
+  {name:"Jasło", lat:49.7374629, lng:21.4703978, color:"#2563eb", carrier:"KMŁ", outOfWoj:true, wojOut:"podkarpackie"},
+  {name:"Wieliczka Rynek-Kopalnia", lat:49.985651, lng:20.0566466, color:"#2563eb", carrier:"KMŁ"},
+  {name:"Sędziszów", lat:50.5658817, lng:20.0548996, color:"#2563eb", carrier:"KMŁ", outOfWoj:true, wojOut:"świętokrzyskie"},
+  {name:"Zakopane", lat:49.3007678, lng:19.9630396, color:"#2563eb", carrier:"KMŁ"},
+  {name:"Czechowice-Dziedzice", lat:49.9154901, lng:19.0073267, color:"#2563eb", carrier:"KMŁ", outOfWoj:true, wojOut:"śląskie"},
+  {name:"Jaworzno Szczakowa", lat:50.246247, lng:19.2975563, color:"#2563eb", carrier:"KMŁ", outOfWoj:true, wojOut:"śląskie"},
+  {name:"Kraków Lotnisko", lat:50.0709399, lng:19.8012796, color:"#2563eb", carrier:"KMŁ"},
 ];
 const malopolskiePOLREGIO = [
-  {name:"Wałki", lat:50.050303, lng:21.142506, color:"#16a34a", carrier:"POLREGIO"},
-  {name:"Jasło", lat:49.7375, lng:21.471111, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"podkarpackie"},
-  {name:"Żywiec", lat:49.6847, lng:19.1794, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"śląskie"},
-  {name:"Bielsko-Biała Główna", lat:49.829739, lng:19.044897, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"śląskie"},
-  {name:"Czechowice-Dziedzice", lat:49.914894, lng:19.005244, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"śląskie"},
-  {name:"Jaworzno Szczakowa", lat:50.246389, lng:19.297222, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"śląskie"},
-  {name:"Bukowno Przymiarki", lat:50.275278, lng:19.410556, color:"#16a34a", carrier:"POLREGIO"},
-  {name:"Sędziszów", lat:50.565381, lng:20.053997, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"świętokrzyskie"},
+  {name:"Wałki", lat:50.0505015, lng:21.1425566, color:"#16a34a", carrier:"POLREGIO"},
+  {name:"Jasło", lat:49.7374629, lng:21.4703978, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"podkarpackie"},
+  {name:"Żywiec", lat:49.6791207, lng:19.1856696, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"śląskie"},
+  {name:"Bielsko-Biała Główna", lat:49.8298605, lng:19.0453155, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"śląskie"},
+  {name:"Czechowice-Dziedzice", lat:49.9154901, lng:19.0073267, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"śląskie"},
+  {name:"Jaworzno Szczakowa", lat:50.246247, lng:19.2975563, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"śląskie"},
+  {name:"Bukowno Przymiarki", lat:50.2753797, lng:19.4097682, color:"#16a34a", carrier:"POLREGIO"},
+  {name:"Sędziszów", lat:50.5658817, lng:20.0548996, color:"#16a34a", carrier:"POLREGIO", outOfWoj:true, wojOut:"świętokrzyskie"},
 ];
 const malopolskieStations = [...malopolskieKML, ...malopolskiePOLREGIO];
 const malopolskieUniqueForMap = [];
@@ -169,178 +164,228 @@ malopolskieStations.forEach(s=>{
   if(!seen.has(key)){ seen.add(key); malopolskieUniqueForMap.push(s); }
 });
 
-// === 5. MAZOWIECKIE (od 01.01.2027, KM — brak wykazu stacji granicznych w PDF) ===
-const mazowieckieStations = [];
+// === 5. MAZOWIECKIE (od 01.01.2027, Koleje Mazowieckie — stacje graniczne) ===
+const mazowieckieStations = [
+  {name:"Skierniewice", lat:51.9653, lng:20.1436, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie"},
+  {name:"Łowicz Główny", lat:52.1047, lng:19.9369, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie"},
+  {name:"Kutno", lat:52.2261, lng:19.3653, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie"},
+  {name:"Sierpc", lat:52.8489, lng:19.6531, color:"#15803d"},
+  {name:"Działdowo", lat:53.2388575, lng:20.1673188, color:"#6b7280", outOfWoj:true, wojOut:"warmińsko-mazurskie"},
+  {name:"Szczytno", lat:53.5597, lng:20.9942, color:"#6b7280", outOfWoj:true, wojOut:"warmińsko-mazurskie"},
+  {name:"Czyżew", lat:52.8002163, lng:22.3434849, color:"#6b7280", outOfWoj:true, wojOut:"podlaskie"},
+  {name:"Czeremcha", lat:52.5175, lng:23.3522, color:"#6b7280", outOfWoj:true, wojOut:"podlaskie"},
+  {name:"Łuków", lat:51.9233, lng:22.3822, color:"#6b7280", outOfWoj:true, wojOut:"lubelskie"},
+  {name:"Dęblin", lat:51.5797762, lng:21.8317701, color:"#6b7280", outOfWoj:true, wojOut:"lubelskie"},
+  {name:"Skarżysko-Kamienna", lat:51.1161949, lng:20.8820061, color:"#6b7280", outOfWoj:true, wojOut:"świętokrzyskie"},
+  {name:"Drzewica", lat:51.4547, lng:20.4711, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie"},
+];
 
-// === 6. OPOLSKIE (od 01.10.2025, POLREGIO) ===
+// === 6. OPOLSKIE (od 01.10.2025, POLREGIO; współrzędne OSM) ===
 const opolskieStations = [
-  {name:"Paczków", lat:50.478344, lng:17.010856, color:"#ca8a04"},
-  {name:"Lipki", lat:50.898069, lng:17.372517, color:"#ca8a04"},
-  {name:"Borucice", lat:50.981642, lng:17.557869, color:"#ca8a04"},
-  {name:"Wilków Namysłowski", lat:51.094167, lng:17.658611, color:"#ca8a04"},
-  {name:"Kostów", lat:51.165146, lng:18.147316, color:"#ca8a04"},
-  {name:"Sowczyce", lat:50.845833, lng:18.500833, color:"#ca8a04"},
-  {name:"Janinów", lat:51.056111, lng:18.604722, color:"#ca8a04"},
-  {name:"Jaworzno koło Wielunia", lat:51.014444, lng:18.652222, color:"#ca8a04"},
-  {name:"Pludry", lat:50.664722, lng:18.471111, color:"#ca8a04"},
-  {name:"Błotnica Strzelecka", lat:50.48375, lng:18.404222, color:"#ca8a04"},
-  {name:"Sławięcice", lat:50.351667, lng:18.314444, color:"#ca8a04"},
-  {name:"Dziergowice", lat:50.242778, lng:18.3, color:"#ca8a04"},
+  {name:"Paczków", lat:50.4784247, lng:17.0110551, color:"#ca8a04"},
+  {name:"Lipki", lat:50.8982491, lng:17.3725159, color:"#ca8a04"},
+  {name:"Borucice", lat:50.9819348, lng:17.55677, color:"#ca8a04"},
+  {name:"Wilków Namysłowski", lat:51.094239, lng:17.6584067, color:"#ca8a04"},
+  {name:"Kostów", lat:51.1656636, lng:18.1455528, color:"#ca8a04"},
+  {name:"Sowczyce", lat:50.845887, lng:18.5016873, color:"#ca8a04"},
+  {name:"Janinów", lat:51.0559123, lng:18.6055648, color:"#ca8a04"},
+  {name:"Jaworzno koło Wielunia", lat:51.0145545, lng:18.6532697, color:"#ca8a04"},
+  {name:"Pludry", lat:50.6646881, lng:18.4686582, color:"#ca8a04"},
+  {name:"Błotnica Strzelecka", lat:50.4838159, lng:18.4041013, color:"#ca8a04"},
+  {name:"Sławięcice", lat:50.3513782, lng:18.3138179, color:"#ca8a04"},
+  {name:"Dziergowice", lat:50.2421352, lng:18.3005745, color:"#ca8a04"},
 ];
 
-// === 7. PODKARPACKIE (od 01.01.2026, POLREGIO) ===
+// === 7. PODKARPACKIE (od 01.01.2026, POLREGIO; współrzędne OSM) ===
 const podkarpackieStations = [
-  {name:"Czarna Tarnowska", lat:50.060278, lng:21.248611, color:"#16a34a"},
-  {name:"Werchrata", lat:50.248278, lng:23.486028, color:"#16a34a"},
-  {name:"Zaklików", lat:50.768611, lng:22.113889, color:"#16a34a"},
-  {name:"Siepietnica", lat:49.755017, lng:21.298056, color:"#16a34a"},
-  {name:"Wielowieś (Tarnobrzeg)", lat:50.625278, lng:21.758889, color:"#16a34a"},
-  {name:"Tarnów", lat:50.005278, lng:20.975278, color:"#6b7280", outOfWoj:true, wojOut:"małopolskie"},
-  {name:"Gorlice", lat:49.664444, lng:21.162522, color:"#6b7280", outOfWoj:true, wojOut:"małopolskie"},
-  {name:"Sandomierz", lat:50.660278, lng:21.765278, color:"#6b7280", outOfWoj:true, wojOut:"świętokrzyskie"},
+  {name:"Czarna Tarnowska", lat:50.0604012, lng:21.2487855, color:"#16a34a"},
+  {name:"Werchrata", lat:50.2479666, lng:23.4872942, color:"#16a34a"},
+  {name:"Zaklików", lat:50.7684666, lng:22.1084084, color:"#16a34a"},
+  {name:"Siepietnica", lat:49.754506, lng:21.296874, color:"#16a34a"},
+  {name:"Wielowieś (Tarnobrzeg)", lat:50.6252025, lng:21.7585061, color:"#16a34a"},
+  {name:"Tarnów", lat:50.0052884, lng:20.9751174, color:"#6b7280", outOfWoj:true, wojOut:"małopolskie"},
+  {name:"Gorlice", lat:49.6634514, lng:21.1625883, color:"#6b7280", outOfWoj:true, wojOut:"małopolskie"},
+  {name:"Sandomierz", lat:50.6602949, lng:21.7652498, color:"#6b7280", outOfWoj:true, wojOut:"świętokrzyskie"},
 ];
 
-// === 8. PODLASKIE (od 14.12.2025, POLREGIO — ulga 30% jednorazowe) ===
+// === 8. PODLASKIE (od 14.12.2025, POLREGIO — ulga 30% jednorazowe; współrzędne OSM) ===
 const podlaskieStations = [
-  {name:"Grajewo", lat:53.651028, lng:22.446917, color:"#0891b2"},
-  {name:"Czyżew", lat:52.799778, lng:22.342139, color:"#0891b2"},
-  {name:"Siemiatycze", lat:52.390242, lng:22.942931, color:"#0891b2"},
-  {name:"Śniadowo", lat:53.043861, lng:21.989472, color:"#0891b2"},
-  {name:"Ełk", lat:53.825692, lng:22.361114, color:"#6b7280", outOfWoj:true, wojOut:"warmińsko-mazurskie"},
-  {name:"Małkinia", lat:52.694722, lng:22.034722, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
-  {name:"Siedlce", lat:52.161667, lng:22.2725, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
-  {name:"Ostrołęka", lat:53.055833, lng:21.6175, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
+  {name:"Grajewo", lat:53.650103, lng:22.448183, color:"#0891b2"},
+  {name:"Czyżew", lat:52.8002163, lng:22.3434849, color:"#0891b2"},
+  {name:"Siemiatycze", lat:52.3907594, lng:22.9447052, color:"#0891b2"},
+  {name:"Śniadowo", lat:53.0438544, lng:21.9909336, color:"#0891b2"},
+  {name:"Ełk", lat:53.8243458, lng:22.363054, color:"#6b7280", outOfWoj:true, wojOut:"warmińsko-mazurskie"},
+  {name:"Małkinia", lat:52.6946006, lng:22.0348566, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
+  {name:"Siedlce", lat:52.1617935, lng:22.2719159, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
+  {name:"Ostrołęka", lat:53.0561608, lng:21.6171129, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
 ];
 
-// === 9. ŚLĄSKIE (od 01.09.2026, KŚ — do ostatniej stacji w granicach państwa) ===
+// === 9. ŚLĄSKIE (od 01.09.2026, KŚ — do ostatniej stacji w granicach państwa; współrzędne OSM) ===
 const slaskieStations = [
-  {name:"Częstochowa", lat:50.808728, lng:19.119292, color:"#dc2626"},
-  {name:"Chorzew Siemkowice", lat:51.210556, lng:18.941111, color:"#dc2626"},
-  {name:"Lubliniec", lat:50.672778, lng:18.691111, color:"#dc2626"},
-  {name:"Gliwice", lat:50.301389, lng:18.677222, color:"#dc2626"},
-  {name:"Nędza", lat:50.156667, lng:18.291667, color:"#dc2626"},
-  {name:"Chałupki", lat:49.925556, lng:18.311667, color:"#dc2626"},
-  {name:"Cieszyn", lat:49.7509, lng:18.637247, color:"#dc2626"},
-  {name:"Wisła Głębce", lat:49.621658, lng:18.875156, color:"#dc2626"},
-  {name:"Zwardoń", lat:49.504444, lng:18.977778, color:"#dc2626"},
-  {name:"Oświęcim", lat:50.041667, lng:19.200556, color:"#dc2626"},
-  {name:"Zawiercie", lat:50.480833, lng:19.423056, color:"#dc2626"},
-  {name:"Sosnowiec Główny", lat:50.278611, lng:19.125556, color:"#dc2626"},
+  {name:"Częstochowa", lat:50.8084279, lng:19.1209688, color:"#dc2626"},
+  {name:"Chorzew Siemkowice", lat:51.2096366, lng:18.9411517, color:"#dc2626"},
+  {name:"Lubliniec", lat:50.672558, lng:18.6910442, color:"#dc2626"},
+  {name:"Gliwice", lat:50.301159, lng:18.6770397, color:"#dc2626"},
+  {name:"Nędza", lat:50.1570001, lng:18.2917585, color:"#dc2626"},
+  {name:"Chałupki", lat:49.9258005, lng:18.3114072, color:"#dc2626"},
+  {name:"Cieszyn", lat:49.7513089, lng:18.6359305, color:"#dc2626"},
+  {name:"Wisła Głębce", lat:49.6216894, lng:18.8760729, color:"#dc2626"},
+  {name:"Zwardoń", lat:49.50426, lng:18.9771581, color:"#dc2626"},
+  {name:"Oświęcim", lat:50.0420749, lng:19.2003711, color:"#dc2626"},
+  {name:"Zawiercie", lat:50.4806373, lng:19.4231622, color:"#dc2626"},
+  {name:"Sosnowiec Główny", lat:50.27895, lng:19.1263859, color:"#dc2626"},
 ];
 
-// === 10. ŚWIĘTOKRZYSKIE (od 01.04.2026, POLREGIO) ===
+// === 10. ŚWIĘTOKRZYSKIE (od 01.04.2026, POLREGIO; współrzędne OSM) ===
 const swietokrzyskieStations = [
-  {name:"Sandomierz", lat:50.660278, lng:21.765278, color:"#ea580c"},
-  {name:"Skarżysko-Kamienna", lat:51.115833, lng:20.881667, color:"#ea580c"},
-  {name:"Lipowe Pole", lat:51.155278, lng:20.901111, color:"#ea580c"},
-  {name:"Żelisławice", lat:50.803889, lng:19.859444, color:"#ea580c"},
-  {name:"Klimontów", lat:50.525636, lng:20.030317, color:"#ea580c"},
-  {name:"Busko-Zdrój", lat:50.461683, lng:20.685833, color:"#ea580c"},
-  {name:"Włoszczowa Północ", lat:50.853056, lng:19.944722, color:"#ea580c"},
-  {name:"Petrykozy", lat:51.295833, lng:20.363333, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie"},
-  {name:"Opoczno Południe", lat:51.360556, lng:20.234167, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie"},
+  {name:"Sandomierz", lat:50.6602949, lng:21.7652498, color:"#ea580c"},
+  {name:"Skarżysko-Kamienna", lat:51.1161949, lng:20.8820061, color:"#ea580c"},
+  {name:"Lipowe Pole", lat:51.1552439, lng:20.9010881, color:"#ea580c"},
+  {name:"Żelisławice", lat:50.8038128, lng:19.858556, color:"#ea580c"},
+  {name:"Klimontów", lat:50.5250927, lng:20.0299904, color:"#ea580c"},
+  {name:"Busko-Zdrój", lat:50.4619331, lng:20.6858176, color:"#ea580c"},
+  {name:"Włoszczowa Północ", lat:50.8563947, lng:19.9460452, color:"#ea580c"},
+  {name:"Petrykozy", lat:51.2955197, lng:20.3633991, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie"},
+  {name:"Opoczno Południe", lat:51.3591831, lng:20.2324376, color:"#6b7280", outOfWoj:true, wojOut:"łódzkie"},
 ];
 
-// === 11. WARMIŃSKO-MAZURSKIE (od 14.12.2025, POLREGIO) ===
+// === 11. WARMIŃSKO-MAZURSKIE (od 14.12.2025, POLREGIO; współrzędne OSM) ===
 const warminskoStations = [
-  {name:"Działdowo", lat:53.237778, lng:20.1675, color:"#0e7490"},
-  {name:"Ostrowite koło Jabłonowa", lat:53.433956, lng:19.268087, color:"#0e7490"},
-  {name:"Susz", lat:53.710842, lng:19.329458, color:"#0e7490"},
-  {name:"Elbląg", lat:54.150278, lng:19.42, color:"#0e7490"},
-  {name:"Ełk", lat:53.825692, lng:22.361114, color:"#0e7490"},
-  {name:"Wielbark", lat:53.398611, lng:20.952778, color:"#0e7490"},
-  {name:"Chorzele", lat:53.279778, lng:20.942167, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
+  {name:"Działdowo", lat:53.2388575, lng:20.1673188, color:"#0e7490"},
+  {name:"Ostrowite koło Jabłonowa", lat:53.4331241, lng:19.2672606, color:"#0e7490"},
+  {name:"Susz", lat:53.7111404, lng:19.3291941, color:"#0e7490"},
+  {name:"Elbląg", lat:54.1509826, lng:19.4155509, color:"#0e7490"},
+  {name:"Ełk", lat:53.8243458, lng:22.363054, color:"#0e7490"},
+  {name:"Wielbark", lat:53.4006491, lng:20.9530013, color:"#0e7490"},
+  {name:"Chorzele", lat:53.2818911, lng:20.939551, color:"#6b7280", outOfWoj:true, wojOut:"mazowieckie"},
 ];
 
-// === 12. WIELKOPOLSKIE (KW — W-ZHDK+ZDP) ===
+// === 12. WIELKOPOLSKIE (KW — W-ZHDK+ZDP; współrzędne OSM + Panigródz z Google Maps) ===
 const wielkopolskieStations = [
-  {name:"Krzyż", lat:52.8769, lng:16.0056, color:"#4f46e5"},
-  {name:"Szydłowo Krajeńskie", lat:53.1558, lng:16.6186, color:"#4f46e5"},
-  {name:"Lotyń", lat:53.5425, lng:16.8439, color:"#4f46e5"},
-  {name:"Lipka Krajeńska", lat:53.4950, lng:17.2439, color:"#4f46e5"},
-  {name:"Wyrzysk Osiek", lat:53.1497, lng:17.2692, color:"#4f46e5"},
-  {name:"Panigródz", lat:52.9689, lng:17.3672, color:"#4f46e5"},
-  {name:"Turzynów", lat:52.2300, lng:18.9800, color:"#4f46e5"},
-  {name:"Radliczyce", lat:51.7200, lng:18.2886, color:"#4f46e5"},
-  {name:"Łęka Opatowska", lat:51.2247, lng:18.0844, color:"#4f46e5"},
-  {name:"Pawłów Wlkp.", lat:51.4044, lng:17.6194, color:"#4f46e5"},
-  {name:"Zduny", lat:51.6414, lng:17.3728, color:"#4f46e5"},
-  {name:"Rawicz", lat:51.6083, lng:16.8489, color:"#4f46e5"},
-  {name:"Lasocice", lat:51.8422, lng:16.4547, color:"#4f46e5"},
-  {name:"Zbąszyń", lat:52.2539, lng:15.9286, color:"#4f46e5"},
-  {name:"Wydartowo", lat:52.6112, lng:17.9041, color:"#6b7280", outOfWoj:true, wojOut:"kujawsko-pomorskie"},
+  {name:"Krzyż", lat:52.8776425, lng:16.0194221, color:"#4f46e5"},
+  {name:"Szydłowo Krajeńskie", lat:53.1667214, lng:16.6068988, color:"#4f46e5"},
+  {name:"Lotyń", lat:53.5998378, lng:16.7798286, color:"#4f46e5"},
+  {name:"Lipka Krajeńska", lat:53.4972794, lng:17.2572823, color:"#4f46e5"},
+  {name:"Wyrzysk Osiek", lat:53.1191729, lng:17.2950517, color:"#4f46e5"},
+  {name:"Panigródz", lat:52.967985, lng:17.375471, color:"#4f46e5"},
+  {name:"Turzynów", lat:52.230464, lng:19.0259006, color:"#4f46e5"},
+  {name:"Radliczyce", lat:51.7232566, lng:18.3500285, color:"#4f46e5"},
+  {name:"Łęka Opatowska", lat:51.2171846, lng:18.0915432, color:"#4f46e5"},
+  {name:"Pawłów Wlkp.", lat:51.4218494, lng:17.6547216, color:"#4f46e5"},
+  {name:"Zduny", lat:51.6464157, lng:17.3662662, color:"#4f46e5"},
+  {name:"Rawicz", lat:51.6092497, lng:16.839439, color:"#4f46e5"},
+  {name:"Lasocice", lat:51.8158946, lng:16.4859499, color:"#4f46e5"},
+  {name:"Zbąszyń", lat:52.2594116, lng:15.8947648, color:"#4f46e5"},
+  {name:"Wydartowo", lat:52.6110482, lng:17.9038241, color:"#6b7280", outOfWoj:true, wojOut:"kujawsko-pomorskie"},
 ];
 
 // === STACJE POCZĄTKOWE LINII WYCHODZĄCYCH POZA WOJEWÓDZTWO ===
 const crossBorderStartStations = [
-  {name:"Łódź Fabryczna", lat:51.769788, lng:19.469506, color:"#e11d48", woj:"Łódzkie", targets:"→ Warszawa Wschodnia, Warszawa Główna"},
-  {name:"Łódź Kaliska", lat:51.7549, lng:19.432, color:"#f43f5e", woj:"Łódzkie", targets:"→ Warszawa Gdańska"},
-  {name:"Kozłów", lat:50.4717, lng:20.0172, color:"#2563eb", woj:"Małopolskie", targets:"→ Sędziszów"},
-  {name:"Biecz", lat:49.732222, lng:21.263056, color:"#2563eb", woj:"Małopolskie", targets:"→ Jasło"},
-  {name:"Trzebinia", lat:50.159, lng:19.47, color:"#2563eb", woj:"Małopolskie", targets:"→ Jaworzno Szczakowa"},
-  {name:"Oświęcim", lat:50.041667, lng:19.200556, color:"#2563eb", woj:"Małopolskie", targets:"→ Czechowice-Dziedzice", ringAroundExisting:true},
-  {name:"Kęty Podlesie", lat:49.878056, lng:19.196944, color:"#16a34a", woj:"Małopolskie", targets:"→ Bielsko-Biała Główna"},
-  {name:"Hucisko", lat:49.689444, lng:19.4075, color:"#16a34a", woj:"Małopolskie", targets:"→ Żywiec"},
-  {name:"Kłobuck", lat:50.907778, lng:18.923611, color:"#dc2626", woj:"Śląskie", targets:"→ Chorzew Siemkowice"},
-  {name:"Końskie", lat:51.1967, lng:20.4139, color:"#c2410c", woj:"Świętokrzyskie", targets:"→ Petrykozy"},
-  {name:"Trzemeszno", lat:52.5706, lng:17.8169, color:"#4f46e5", woj:"Wielkopolskie", targets:"→ Wydartowo"},
+  {name:"Łódź Fabryczna", lat:51.7695535, lng:19.4696108, color:"#e11d48", woj:"Łódzkie", targets:"→ Warszawa Wschodnia, Warszawa Główna"},
+  {name:"Łódź Kaliska", lat:51.757822, lng:19.4305417, color:"#f43f5e", woj:"Łódzkie", targets:"→ Warszawa Gdańska"},
+  {name:"Kozłów", lat:50.4754328, lng:20.0124789, color:"#2563eb", woj:"Małopolskie", targets:"→ Sędziszów"},
+  {name:"Biecz", lat:49.7328492, lng:21.2638564, color:"#2563eb", woj:"Małopolskie", targets:"→ Jasło"},
+  {name:"Trzebinia", lat:50.1541226, lng:19.4529565, color:"#2563eb", woj:"Małopolskie", targets:"→ Jaworzno Szczakowa"},
+  {name:"Oświęcim", lat:50.0420749, lng:19.2003711, color:"#2563eb", woj:"Małopolskie", targets:"→ Czechowice-Dziedzice", ringAroundExisting:true},
+  {name:"Kęty Podlesie", lat:49.8781455, lng:19.1967848, color:"#16a34a", woj:"Małopolskie", targets:"→ Bielsko-Biała Główna"},
+  {name:"Hucisko", lat:49.6885245, lng:19.4074103, color:"#16a34a", woj:"Małopolskie", targets:"→ Żywiec"},
+  // Mazowieckie (KM)
+  {name:"Radziwiłłów Mazowiecki", lat:52.0226, lng:20.3208, color:"#15803d", woj:"Mazowieckie", targets:"→ Skierniewice"},
+  {name:"Sochaczew", lat:52.2128, lng:20.2378, color:"#15803d", woj:"Mazowieckie", targets:"→ Łowicz Główny"},
+  {name:"Gostynin", lat:52.4319, lng:19.4628, color:"#15803d", woj:"Mazowieckie", targets:"→ Kutno"},
+  {name:"Mława", lat:53.1128, lng:20.3636, color:"#15803d", woj:"Mazowieckie", targets:"→ Działdowo"},
+  {name:"Chorzele", lat:53.2818911, lng:20.939551, color:"#15803d", woj:"Mazowieckie", targets:"→ Wielbark → Szczytno", ringAroundExisting:true},
+  {name:"Małkinia", lat:52.6946006, lng:22.0348566, color:"#15803d", woj:"Mazowieckie", targets:"→ Czyżew", ringAroundExisting:true},
+  {name:"Siedlce", lat:52.1617935, lng:22.2719159, color:"#15803d", woj:"Mazowieckie", targets:"→ Czeremcha, Łuków", ringAroundExisting:true},
+  {name:"Życzyn", lat:51.6308, lng:21.7519, color:"#15803d", woj:"Mazowieckie", targets:"→ Dęblin"},
+  {name:"Szydłowiec", lat:51.2228, lng:20.9036, color:"#15803d", woj:"Mazowieckie", targets:"→ Skarżysko-Kamienna"},
+  {name:"Przysucha", lat:51.3842, lng:20.6306, color:"#15803d", woj:"Mazowieckie", targets:"→ Drzewica"},
+  // Pozostałe
+  {name:"Kłobuck", lat:50.9089907, lng:18.9234568, color:"#dc2626", woj:"Śląskie", targets:"→ Chorzew Siemkowice"},
+  {name:"Końskie", lat:51.1902037, lng:20.422849, color:"#c2410c", woj:"Świętokrzyskie", targets:"→ Petrykozy"},
+  {name:"Trzemeszno", lat:52.569871, lng:17.8178353, color:"#4f46e5", woj:"Wielkopolskie", targets:"→ Wydartowo"},
 ];
 
 // === PRZEJAZDY POMIĘDZY WOJEWÓDZTWAMI (z regulaminów ofert taryfowych) ===
 const interWojLines = [
   {name:"Stare Bielice → Krzyż", pair:"LU ↔ WP", woj:"Lubuskie", color:"#7c3aed", dash:"8,8",
-    coords:[[52.848333,15.920833],[52.8769,16.0056]]},
+    coords:[[52.8534514,15.9217607],[52.8776425,16.0194221]]},
   {name:"Drawiny → Krzyż", pair:"LU ↔ WP", woj:"Lubuskie", color:"#7c3aed", dash:"8,8",
-    coords:[[52.9032,15.9633],[52.8769,16.0056]]},
+    coords:[[52.896849,15.9504624],[52.8776425,16.0194221]]},
   {name:"Iłowa Żagańska → Węgliniec → Zgorzelec", pair:"LU ↔ DŚ", woj:"Lubuskie", color:"#7c3aed", dash:"10,6",
-    coords:[[51.5018,15.2033],[51.2904,15.2236],[51.1497,15.0084]]},
+    coords:[[51.5020926,15.1886395],[51.2901013,15.2229659],[51.1401724,15.0030407]]},
   {name:"Łódź Fabryczna → Warszawa Wschodnia", pair:"ŁD ↔ MZ", woj:"Łódzkie", color:"#e11d48", dash:"8,8",
-    coords:[[51.769788,19.469506],[51.7685,19.522],[51.7536,19.8129],[51.962,20.145],[52.053,20.437],[52.109,20.623],[52.166,20.802],[52.219489,20.965518],[52.2285,21.002],[52.251274,21.052459]]},
+    coords:[[51.7695535,19.4696108],[51.7685,19.522],[51.7536,19.8129],[51.962,20.145],[52.053,20.437],[52.109,20.623],[52.166,20.802],[52.219489,20.965518],[52.2285,21.002],[52.2515889,21.0523678]]},
   {name:"Łódź Fabryczna → Warszawa Główna", pair:"ŁD ↔ MZ", woj:"Łódzkie", color:"#be123c", dash:"12,6",
-    coords:[[51.769788,19.469506],[51.7685,19.522],[51.7536,19.8129],[51.962,20.145],[52.109,20.623],[52.219489,20.965518],[52.224046,20.980866]]},
+    coords:[[51.7695535,19.4696108],[51.7685,19.522],[51.7536,19.8129],[51.962,20.145],[52.109,20.623],[52.219489,20.965518],[52.2250393,20.9850425]]},
   {name:"Łódź Kaliska → Warszawa Gdańska", pair:"ŁD ↔ MZ", woj:"Łódzkie", color:"#f43f5e", dash:"6,8",
-    coords:[[51.7549,19.432],[51.855,19.406],[52.020,19.600],[52.102,19.945],[52.221,20.244],[52.196,20.621],[52.219489,20.965518],[52.259096,20.993134]]},
+    coords:[[51.757822,19.4305417],[51.855,19.406],[52.020,19.600],[52.102,19.945],[52.221,20.244],[52.196,20.621],[52.219489,20.965518],[52.2590955,20.9923588]]},
   {name:"Kozłów → Sędziszów", pair:"MA ↔ ŚK", woj:"Małopolskie", color:"#2563eb", dash:"8,8",
-    coords:[[50.4717,20.0172],[50.565381,20.053997]]},
+    coords:[[50.4754328,20.0124789],[50.5658817,20.0548996]]},
   {name:"Biecz → Jasło", pair:"MA ↔ PK", woj:"Małopolskie", color:"#2563eb", dash:"8,8",
-    coords:[[49.732222,21.263056],[49.7375,21.471111]]},
+    coords:[[49.7328492,21.2638564],[49.7374629,21.4703978]]},
   {name:"Bukowno Przymiarki → Jaworzno Szczakowa", pair:"MA ↔ SL", woj:"Małopolskie", color:"#16a34a", dash:"8,8",
-    coords:[[50.275278,19.410556],[50.246389,19.297222]]},
+    coords:[[50.2753797,19.4097682],[50.246247,19.2975563]]},
   {name:"Trzebinia → Jaworzno Szczakowa", pair:"MA ↔ SL", woj:"Małopolskie", color:"#2563eb", dash:"8,8",
-    coords:[[50.159,19.47],[50.246389,19.297222]]},
+    coords:[[50.1541226,19.4529565],[50.246247,19.2975563]]},
   {name:"Oświęcim → Czechowice-Dziedzice", pair:"MA ↔ SL", woj:"Małopolskie", color:"#2563eb", dash:"8,8",
-    coords:[[50.041667,19.200556],[49.914894,19.005244]]},
+    coords:[[50.0420749,19.2003711],[49.9154901,19.0073267]]},
   {name:"Kęty Podlesie → Bielsko-Biała Główna", pair:"MA ↔ SL", woj:"Małopolskie", color:"#16a34a", dash:"8,8",
-    coords:[[49.878056,19.196944],[49.829739,19.044897]]},
+    coords:[[49.8781455,19.1967848],[49.8298605,19.0453155]]},
   {name:"Hucisko → Żywiec", pair:"MA ↔ SL", woj:"Małopolskie", color:"#16a34a", dash:"8,8",
-    coords:[[49.689444,19.4075],[49.6847,19.1794]]},
+    coords:[[49.6885245,19.4074103],[49.6791207,19.1856696]]},
+
+  // Mazowieckie (KM)
+  {name:"Radziwiłłów Mazowiecki → Skierniewice", pair:"MZ ↔ ŁD", woj:"Mazowieckie", color:"#15803d", dash:"8,8",
+    coords:[[52.0226,20.3208],[51.9653,20.1436]]},
+  {name:"Sochaczew → Łowicz Główny", pair:"MZ ↔ ŁD", woj:"Mazowieckie", color:"#15803d", dash:"8,8",
+    coords:[[52.2128,20.2378],[52.1047,19.9369]]},
+  {name:"Gostynin → Kutno", pair:"MZ ↔ ŁD", woj:"Mazowieckie", color:"#15803d", dash:"8,8",
+    coords:[[52.4319,19.4628],[52.2261,19.3653]]},
+  {name:"Przysucha → Drzewica", pair:"MZ ↔ ŁD", woj:"Mazowieckie", color:"#15803d", dash:"8,8",
+    coords:[[51.3842,20.6306],[51.4547,20.4711]]},
+  {name:"Mława → Działdowo", pair:"MZ ↔ WM", woj:"Mazowieckie", color:"#15803d", dash:"8,8",
+    coords:[[53.1128,20.3636],[53.2388575,20.1673188]]},
+  {name:"Chorzele → Wielbark → Szczytno", pair:"MZ ↔ WM", woj:"Mazowieckie", color:"#15803d", dash:"4,12",
+    coords:[[53.2818911,20.939551],[53.4006491,20.9530013],[53.5597,20.9942]]},
+  {name:"Małkinia → Czyżew", pair:"MZ ↔ PD", woj:"Mazowieckie", color:"#15803d", dash:"4,12",
+    coords:[[52.6946006,22.0348566],[52.8002163,22.3434849]]},
+  {name:"Siedlce → Siemiatycze → Czeremcha", pair:"MZ ↔ PD", woj:"Mazowieckie", color:"#15803d", dash:"10,6",
+    coords:[[52.1617935,22.2719159],[52.3907594,22.9447052],[52.5175,23.3522]]},
+  {name:"Siedlce → Krynka Łukowska → Łuków", pair:"MZ ↔ LB", woj:"Mazowieckie", color:"#15803d", dash:"8,8",
+    coords:[[52.1617935,22.2719159],[52.006707,22.3757786],[51.9233,22.3822]]},
+  {name:"Życzyn → Dęblin", pair:"MZ ↔ LB", woj:"Mazowieckie", color:"#15803d", dash:"8,8",
+    coords:[[51.6308,21.7519],[51.5797762,21.8317701]]},
+  {name:"Szydłowiec → Skarżysko-Kamienna", pair:"MZ ↔ ŚK", woj:"Mazowieckie", color:"#15803d", dash:"8,8",
+    coords:[[51.2228,20.9036],[51.1552439,20.9010881],[51.1161949,20.8820061]]},
+
   {name:"Czarna Tarnowska → Tarnów", pair:"PK ↔ MA", woj:"Podkarpackie", color:"#16a34a", dash:"8,8",
-    coords:[[50.060278,21.248611],[50.005278,20.975278]]},
+    coords:[[50.0604012,21.2487855],[50.0052884,20.9751174]]},
   {name:"Siepietnica → Gorlice", pair:"PK ↔ MA", woj:"Podkarpackie", color:"#15803d", dash:"10,6",
-    coords:[[49.755017,21.298056],[49.664444,21.162522]]},
+    coords:[[49.754506,21.296874],[49.6634514,21.1625883]]},
   {name:"Wielowieś (Tarnobrzeg) → Sandomierz", pair:"PK ↔ ŚK", woj:"Podkarpackie", color:"#22c55e", dash:"6,8",
-    coords:[[50.625278,21.758889],[50.660278,21.765278]]},
+    coords:[[50.6252025,21.7585061],[50.6602949,21.7652498]]},
   {name:"Grajewo → Ełk", pair:"PD ↔ WM", woj:"Podlaskie", color:"#0891b2", dash:"8,8",
-    coords:[[53.651028,22.446917],[53.825692,22.361114]]},
+    coords:[[53.650103,22.448183],[53.8243458,22.363054]]},
   {name:"Czyżew → Małkinia", pair:"PD ↔ MZ", woj:"Podlaskie", color:"#0e7490", dash:"10,6",
-    coords:[[52.799778,22.342139],[52.694722,22.034722]]},
+    coords:[[52.8002163,22.3434849],[52.6946006,22.0348566]]},
   {name:"Siemiatycze → Siedlce", pair:"PD ↔ MZ", woj:"Podlaskie", color:"#06b6d4", dash:"6,8",
-    coords:[[52.390242,22.942931],[52.161667,22.2725]]},
+    coords:[[52.3907594,22.9447052],[52.1617935,22.2719159]]},
   {name:"Śniadowo → Ostrołęka", pair:"PD ↔ MZ", woj:"Podlaskie", color:"#0284c7", dash:"12,6",
-    coords:[[53.043861,21.989472],[53.055833,21.6175]]},
+    coords:[[53.0438544,21.9909336],[53.0561608,21.6171129]]},
   {name:"Kłobuck → Chorzew Siemkowice", pair:"SL ↔ ŁD", woj:"Śląskie", color:"#dc2626", dash:"8,8",
-    coords:[[50.907778,18.923611],[51.210556,18.941111]]},
+    coords:[[50.9089907,18.9234568],[51.2096366,18.9411517]]},
   {name:"Włoszczowa Północ → Opoczno Południe", pair:"ŚK ↔ ŁD", woj:"Świętokrzyskie", color:"#ea580c", dash:"10,8",
-    coords:[[50.853056,19.944722],[51.360556,20.234167]]},
+    coords:[[50.8563947,19.9460452],[51.3591831,20.2324376]]},
   {name:"Końskie → Petrykozy", pair:"ŚK ↔ ŁD", woj:"Świętokrzyskie", color:"#c2410c", dash:"8,8",
-    coords:[[51.1967,20.4139],[51.295833,20.363333]]},
+    coords:[[51.1902037,20.422849],[51.2955197,20.3633991]]},
   {name:"Wielbark → Chorzele", pair:"WM ↔ MZ", woj:"Warmińsko-Mazurskie", color:"#0e7490", dash:"8,10",
-    coords:[[53.398611,20.952778],[53.279778,20.942167]]},
+    coords:[[53.4006491,20.9530013],[53.2818911,20.939551]]},
   {name:"Trzemeszno → Wydartowo", pair:"WP ↔ KP", woj:"Wielkopolskie", color:"#4f46e5", dash:"8,8",
-    coords:[[52.5706,17.8169],[52.5765,17.8355],[52.5815,17.8600],[52.5870,17.8875],[52.6000,17.8965],[52.6112,17.9041]]},
+    coords:[[52.569871,17.8178353],[52.5765,17.8355],[52.5815,17.8600],[52.5870,17.8875],[52.6000,17.8965],[52.6110482,17.9038241]]},
 ];
 
-// === HONOROWANIE BILETÓW HDK/ZHDK POMIĘDZY PRZEWOŹNIKAMI (wg stron oficjalnych) ===
+// === HONOROWANIE BILETÓW HDK/ZHDK POMIĘDZY PRZEWOŹNIKAMI ===
 const honorowanieHubs = [
   {name:"Poznań Główny", lat:52.4021, lng:16.9120, color:"#9333ea"},
   {name:"Ostrów Wielkopolski", lat:51.6486, lng:17.8003, color:"#9333ea"},
@@ -360,7 +405,7 @@ const honorowanieRoutes = [
     scopeClass:"zhdk",
     color:"#9333ea",
     details:"Dobowe i miesięczne bilety „Zasłużony Honorowy Dawca Krwi” ŁKA honorowane w pociągach KW. Strona KW podaje Łódź Kaliska przez Ostrów Wlkp., strona ŁKA: Łódź Fabryczna.",
-    coords:[[52.4021,16.9120],[51.9694,17.4981],[51.6486,17.8003],[51.7447,18.0811],[51.5947,18.7081],[51.6083,18.9261],[51.7549,19.4320],[51.7698,19.4695]]
+    coords:[[52.4021,16.9120],[51.9694,17.4981],[51.6486,17.8003],[51.7447,18.0811],[51.5947,18.7081],[51.6083,18.9261],[51.757822,19.4305417],[51.7695535,19.4696108]]
   },
   {
     id:"hon-pr-lka-waw",
@@ -370,7 +415,7 @@ const honorowanieRoutes = [
     scopeClass:"zhdk",
     color:"#db2777",
     details:"Dobowe i sieciowe miesięczne ZHDK: IR w ŁKA Sprinter (Łódź Fabryczna – Warszawa Wschodnia) oraz ŁKA Sprinter w IR (Łódź Fabryczna – Warszawa Główna). W całym woj. łódzkim: REGIO ↔ ŁKA.",
-    coords:[[51.7698,19.4695],[51.9620,20.1450],[52.0530,20.4370],[52.1090,20.6230],[52.2195,20.9655],[52.2240,20.9809],[52.2285,21.0020],[52.2513,21.0525]]
+    coords:[[51.7695535,19.4696108],[51.9620,20.1450],[52.0530,20.4370],[52.1090,20.6230],[52.219489,20.965518],[52.2250393,20.9850425],[52.2285,21.0020],[52.2515889,21.0523678]]
   },
   {
     id:"hon-ks-pr-kml-kat-krk",
@@ -380,7 +425,7 @@ const honorowanieRoutes = [
     scopeClass:"zdn",
     color:"#f59e0b",
     details:"Wzajemne honorowanie biletów dla Honorowych Dawców Krwi – Zasłużonych dla Zdrowia Narodu (20 l). Dla KMŁ → KŚ bez relacji z/do Kraków Lotnisko.",
-    coords:[[50.2576,19.0172],[50.2464,19.2972],[50.1590,19.4700],[50.1308,19.6352],[50.0685,19.9478],[50.0350,19.9747]]
+    coords:[[50.2576,19.0172],[50.246247,19.2975563],[50.1541226,19.4529565],[50.1308,19.6352],[50.0685,19.9478],[50.0350,19.9747]]
   },
   {
     id:"hon-jaworzno-krk",
@@ -390,7 +435,7 @@ const honorowanieRoutes = [
     scopeClass:"zhdk",
     color:"#0284c7",
     details:"Małopolski bilet dla ZHDK: wg KŚ (od 13.12.2026) wyłącznie Jaworzno Szczakowa – Kraków Płaszów (bez Kraków Lotnisko dla KMŁ); wg tabeli POLREGIO: Jaworzno Szczakowa – Kraków Główny.",
-    coords:[[50.2464,19.2972],[50.1590,19.4700],[50.1308,19.6352],[50.0685,19.9478],[50.0350,19.9747]]
+    coords:[[50.246247,19.2975563],[50.1541226,19.4529565],[50.1308,19.6352],[50.0685,19.9478],[50.0350,19.9747]]
   },
   {
     id:"hon-ks-pr-zyw-zak",
@@ -400,7 +445,7 @@ const honorowanieRoutes = [
     scopeClass:"both",
     color:"#d97706",
     details:"Od 13.12.2026: HDK-ZDN honorowane wzajemnie (KŚ ↔ PR); Małopolski bilet dla ZHDK (dobowy i miesięczny) honorowany przez KŚ (PR → KŚ).",
-    coords:[[49.6847,19.1794],[49.6894,19.4075],[49.7406,19.5919],[49.5936,19.9278],[49.4767,20.0369],[49.3011,19.9628]]
+    coords:[[49.6791207,19.1856696],[49.6885245,19.4074103],[49.7406,19.5919],[49.5936,19.9278],[49.4767,20.0369],[49.3007678,19.9630396]]
   },
   {
     id:"hon-ks-kml-sucha-zak",
@@ -410,7 +455,7 @@ const honorowanieRoutes = [
     scopeClass:"both",
     color:"#0d9488",
     details:"Od 13.12.2026: HDK-ZDN honorowane wzajemnie (KMŁ ↔ KŚ); Małopolski bilet dla ZHDK honorowany w KŚ (KMŁ → KŚ). Bez relacji z/do Kraków Lotnisko.",
-    coords:[[49.7406,19.5919],[49.5936,19.9278],[49.4767,20.0369],[49.3011,19.9628]]
+    coords:[[49.7406,19.5919],[49.5936,19.9278],[49.4767,20.0369],[49.3007678,19.9630396]]
   },
   {
     id:"hon-pr-kml-krk-kety",
@@ -430,7 +475,7 @@ const honorowanieRoutes = [
     scopeClass:"both",
     color:"#ea580c",
     details:"KMŁ honoruje Małopolski bilet dla ZHDK / HDK-ZDN oraz Świętokrzyski bilet dla ZHDK; PR honoruje Małopolski bilet dla ZHDK / HDK-ZDN (nie dotyczy superREGIO).",
-    coords:[[50.5654,20.0540],[50.3560,20.0320],[50.0685,19.9478]]
+    coords:[[50.5658817,20.0548996],[50.3560,20.0320],[50.0685,19.9478]]
   },
   {
     id:"hon-pr-kml-podkarpacie",
@@ -440,11 +485,11 @@ const honorowanieRoutes = [
     scopeClass:"zhdk",
     color:"#059669",
     details:"KMŁ honoruje bilety wg „Taryfy podkarpackiej”, w tym „Podkarpacki bilet dla Zasłużonych Honorowych Dawców Krwi”.",
-    coords:[[50.0603,21.2486],[50.0053,20.9753]]
+    coords:[[50.0604012,21.2487855],[50.0052884,20.9751174]]
   }
 ];
 const honorowanieExtraSegments = [
-  {routeId:"hon-pr-kml-podkarpacie", coords:[[49.7550,21.2981],[49.6644,21.1625]]}
+  {routeId:"hon-pr-kml-podkarpacie", coords:[[49.754506,21.296874],[49.6634514,21.1625883]]}
 ];
 
 const stationsByWoj = {
@@ -467,6 +512,7 @@ const wojPrefix = {
   "Lubuskie": "LU",
   "Łódzkie": "Ł",
   "Małopolskie": "M",
+  "Mazowieckie": "MZ",
   "Opolskie": "O",
   "Podkarpackie": "P",
   "Podlaskie": "PD",
@@ -479,10 +525,10 @@ const wojPrefix = {
 const wojInfoNotes = {
   "Lubelskie": "Obowiązuje od 01.01.2027 r. (POLREGIO) — źródło: lubelskie.pl.",
   "Lubuskie": "Obowiązuje od 03.08.2026 r. (POLREGIO). Linie międzywoj.: Stare Bielice/Drawiny–Krzyż (WP) oraz Iłowa Żagańska–Węgliniec–Zgorzelec (DŚ).",
-  "Mazowieckie": "Obowiązuje od 01.01.2027 r. (Koleje Mazowieckie). Brak wykazu stacji granicznych w PDF — obejmuje wszystkie pociągi KM (z wyjątkiem komercyjnych) i ZKA (bez autobusu stacja Modlin – Lotnisko Modlin).",
+  "Mazowieckie": "Obowiązuje od 01.01.2027 r. (Koleje Mazowieckie) — wszystkie pociągi KM (bez komercyjnych) i ZKA (bez autobusu stacja Modlin – Lotnisko Modlin).",
   "Podlaskie": "Obowiązuje od 14.12.2025 r. (POLREGIO — ulga handlowa 30% dla ZHDK na bilety jednorazowe).",
   "Śląskie": "Obowiązuje od 01.09.2026 r. (Koleje Śląskie — oferta HDK-ZDN „wyłącznie do ostatniej stacji w granicach państwa”, bez pociągów komercyjnych). W PDF brak spisu stacji granicznych — zachowano listę pomocniczą.",
-  "Wielkopolskie": "Koleje Wielkopolskie (oferta W-ZHDK+ZDP). Stacja Krzyż wymieniona w PDF w 2 kierunkach; Turzynów ma współrzędne przybliżone."
+  "Wielkopolskie": "Koleje Wielkopolskie (oferta W-ZHDK+ZDP). Stacja Krzyż wymieniona w PDF w 2 kierunkach."
 };
 
 const wojewodztwaData = [
@@ -630,24 +676,20 @@ function focusHonRoute(id, btnEl){
 }
 
 // Linie przerywane — tylko przejazdy pomiędzy województwami
-const interWojPolylineRefs = [];
 interWojLines.forEach((tr)=>{
   const layer = L.polyline(tr.coords, {color: tr.color, weight:3.5, opacity:0.95, dashArray: tr.dash}).addTo(map);
   layer.bindPopup(`<b>${tr.name}</b><br><small>${tr.pair} • taryfa: ${tr.woj}</small>`);
-  interWojPolylineRefs.push({tr, layer});
 });
 
 // Znaczniki stacji początkowych dla linii wychodzących poza województwo
-const startMarkerRefs = [];
 crossBorderStartStations.forEach((s)=>{
-  let m;
   if(s.ringAroundExisting){
     const ringIcon = L.divIcon({
       html:`<div style="width:36px; height:36px; border-radius:50%; border:3px solid ${s.color}; background:rgba(255,255,255,0.2); box-shadow:0 0 0 2px #fff;"></div>`,
       iconSize:[36,36],
       iconAnchor:[18,18]
     });
-    m = L.marker([s.lat, s.lng], {icon: ringIcon, zIndexOffset: -50}).addTo(map);
+    const m = L.marker([s.lat, s.lng], {icon: ringIcon, zIndexOffset: -50}).addTo(map);
     m.bindTooltip(`${s.name} (początek linii ${s.targets})`, {direction:'top', offset:[0,-14]});
     m.bindPopup(`<b>${s.name}</b><br><small>stacja początkowa linii poza woj. (${s.woj})</small><br><small>${s.targets}</small>`);
   } else {
@@ -656,11 +698,10 @@ crossBorderStartStations.forEach((s)=>{
       iconSize:[14,14],
       iconAnchor:[7,7]
     });
-    m = L.marker([s.lat, s.lng], {icon: startIcon, zIndexOffset: 300}).addTo(map);
+    const m = L.marker([s.lat, s.lng], {icon: startIcon, zIndexOffset: 300}).addTo(map);
     m.bindTooltip(`${s.name} (${s.woj})`, {direction:'top', offset:[0,-8]});
     m.bindPopup(`<b>${s.name}</b><br><small>stacja początkowa linii poza woj. (${s.woj})</small><br><small>${s.targets}</small>`);
   }
-  startMarkerRefs.push({s, marker: m});
 });
 
 // Dedykowany pane dla OpenRailwayMap: nad honorowaniem i konturami, wciąż pod markerami (600)
@@ -676,20 +717,11 @@ const railMapsLayer = L.tileLayer('https://{s}.tiles.openrailwaymap.org/standard
   opacity: 1
 });
 
-let railErrorLogged = false;
-railMapsLayer.on('tileerror', (e) => {
-  if (!railErrorLogged) {
-    railErrorLogged = true;
-    console.warn('OpenRailwayMap — błąd ładowania kafelka:', e.tile?.src, e.error);
-  }
-});
-
 let railMapsVisible = false;
 function toggleRailMaps(){
   const t = document.getElementById('railToggle');
   const mapEl = document.getElementById('map');
   railMapsVisible = !railMapsVisible;
-  railErrorLogged = false;
   if(railMapsVisible){
     map.addLayer(railMapsLayer);
     railMapsLayer.bringToFront();
@@ -722,245 +754,6 @@ Object.entries(stationsByWoj).forEach(([wojName, list])=>{
     markersByWoj[wojName].push(m);
   });
 });
-
-// === DOPASOWANIE ZNACZNIKÓW DO RZECZYWISTYCH STACJI KOLEJOWYCH Z OSM (Overpass API) ===
-const stationNameAliases = {
-  "Kostrzyn nad Odrą": ["Kostrzyn", "Kostrzyn nad Odrą"],
-  "Jaworzno koło Wielunia": ["Jaworzno"],
-  "Potok Kraśnicki": ["Potok Kraśnicki", "Potok"],
-  "Siedliska Tomaszowskie": ["Siedliska Tomaszowskie", "Siedliska"],
-  "Ostrowite koło Jabłonowa": ["Ostrowite koło Jabłonowa", "Ostrowite k. Jabłonowa", "Ostrowite"],
-  "Pawłów Wlkp.": ["Pawłów Wielkopolski", "Pawłów Wlkp."],
-  "Wielowieś (Tarnobrzeg)": ["Tarnobrzeg Wielowieś", "Wielowieś"],
-  "Wieliczka Rynek-Kopalnia": ["Wieliczka Rynek-Kopalnia", "Wieliczka Rynek Kopalnia"],
-  "Bielsko-Biała Główna": ["Bielsko-Biała Główna", "Bielsko-Biała"],
-  "Warszawa Główna": ["Warszawa Główna", "Warszawa Główna Osobowa"],
-  "Częstochowa": ["Częstochowa", "Częstochowa Osobowa"],
-  "Panigródz": ["Panigródz", "Panigródź", "Panigrodz"],
-  "Krzyż": ["Krzyż"]
-};
-
-const overpassMirrors = [
-  'https://overpass-api.de/api/interpreter',
-  'https://lz4.overpass-api.de/api/interpreter',
-  'https://z.overpass-api.de/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter'
-];
-
-function normName(s){
-  return String(s || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
-}
-function getAliases(name){
-  const list = stationNameAliases[name] ? [...stationNameAliases[name]] : [name];
-  if(!list.includes(name)) list.push(name);
-  return list;
-}
-function haversineKm(lat1, lng1, lat2, lng2){
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLng = (lng2 - lng1) * Math.PI / 180;
-  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function applyStationCoords(newCoordsByKey){
-  const moves = [];
-  const registerMove = (oldLat, oldLng, newLat, newLng) => {
-    if(Math.abs(oldLat - newLat) > 0.00001 || Math.abs(oldLng - newLng) > 0.00001){
-      moves.push({oldLat, oldLng, newLat, newLng});
-    }
-  };
-  const keyFor = (s) => `${s.name}|${s.lat.toFixed(3)}|${s.lng.toFixed(3)}`;
-
-  Object.entries(stationsByWoj).forEach(([wojName, list])=>{
-    list.forEach((s, i)=>{
-      const k = keyFor(s);
-      const hit = newCoordsByKey[k];
-      if(!hit) return;
-      registerMove(s.lat, s.lng, hit[0], hit[1]);
-      s.lat = hit[0]; s.lng = hit[1];
-      const m = (markersByWoj[wojName] || [])[i];
-      if(m) m.setLatLng(hit);
-    });
-  });
-
-  [...malopolskieKML, ...malopolskiePOLREGIO].forEach((s)=>{
-    const hit = newCoordsByKey[keyFor(s)];
-    if(hit){ s.lat = hit[0]; s.lng = hit[1]; }
-  });
-
-  startMarkerRefs.forEach(({s, marker})=>{
-    const hit = newCoordsByKey[keyFor(s)];
-    if(!hit) return;
-    registerMove(s.lat, s.lng, hit[0], hit[1]);
-    s.lat = hit[0]; s.lng = hit[1];
-    marker.setLatLng(hit);
-  });
-
-  if(moves.length > 0){
-    interWojPolylineRefs.forEach(({tr, layer})=>{
-      let changed = false;
-      tr.coords = tr.coords.map(([lat, lng])=>{
-        const mv = moves.find(m => Math.abs(m.oldLat - lat) < 0.0005 && Math.abs(m.oldLng - lng) < 0.0005);
-        if(mv){ changed = true; return [mv.newLat, mv.newLng]; }
-        return [lat, lng];
-      });
-      if(changed) layer.setLatLngs(tr.coords);
-    });
-  }
-}
-
-function collectAllStationEntries(){
-  const entries = [];
-  const added = new Set();
-  const push = (s) => {
-    const k = `${s.name}|${s.lat.toFixed(3)}|${s.lng.toFixed(3)}`;
-    if(!added.has(k)){ added.add(k); entries.push({key: k, name: s.name, lat: s.lat, lng: s.lng}); }
-  };
-  Object.values(stationsByWoj).forEach(list => list.forEach(push));
-  crossBorderStartStations.forEach(push);
-  return entries;
-}
-
-function loadCachedOSMCoords(){
-  try {
-    const raw = localStorage.getItem(OSM_CACHE_KEY);
-    if(!raw) return;
-    const data = JSON.parse(raw);
-    if(data && typeof data === 'object'){
-      applyStationCoords(data);
-      const st = document.getElementById('osmStatus');
-      if(st) st.textContent = `Załadowano z pamięci: ${Object.keys(data).length} stacji OSM`;
-    }
-  } catch(e){}
-}
-
-// Bezpieczny parser: obsługuje JSON, poprawny XML (<node>) oraz komunikaty błędów (<remark>)
-function parseOverpassResponse(text){
-  const trimmed = (text || '').trim();
-  if(trimmed.startsWith('{')){
-    const json = JSON.parse(trimmed);
-    if(json.remark && (!json.elements || json.elements.length === 0)){
-      throw new Error(`Overpass: ${json.remark}`);
-    }
-    return (json.elements || []).map(el => {
-      const activeRail = el.tags?.railway || '';
-      const disusedRail = el.tags?.['disused:railway'] || '';
-      return {
-        name: el.tags?.name || '',
-        railway: activeRail || disusedRail,
-        disused: !activeRail && !!disusedRail,
-        lat: el.lat,
-        lng: el.lon
-      };
-    }).filter(x => x.name && typeof x.lat === 'number' && typeof x.lng === 'number');
-  }
-  if(trimmed.startsWith('<')){
-    const doc = new DOMParser().parseFromString(trimmed, 'application/xml');
-    const nodes = [...doc.querySelectorAll('node')];
-    if(nodes.length > 0){
-      const out = [];
-      nodes.forEach(n => {
-        const lat = parseFloat(n.getAttribute('lat'));
-        const lng = parseFloat(n.getAttribute('lon'));
-        let name = '', activeRail = '', disusedRail = '';
-        n.querySelectorAll('tag').forEach(t => {
-          const k = t.getAttribute('k');
-          if(k === 'name') name = t.getAttribute('v') || '';
-          if(k === 'railway') activeRail = t.getAttribute('v') || '';
-          if(k === 'disused:railway') disusedRail = t.getAttribute('v') || '';
-        });
-        if(name && Number.isFinite(lat) && Number.isFinite(lng)){
-          out.push({name, railway: activeRail || disusedRail, disused: !activeRail && !!disusedRail, lat, lng});
-        }
-      });
-      if(out.length > 0) return out;
-    }
-    const remark = doc.querySelector('remark')?.textContent?.trim();
-    const title = doc.querySelector('title')?.textContent?.trim();
-    throw new Error(remark || title || 'Serwer zwrócił XML/HTML zamiast danych JSON');
-  }
-  throw new Error('Nieoczekiwany format odpowiedzi z Overpass');
-}
-
-async function fetchOverpassWithFallback(query, statusEl){
-  let lastErr = null;
-  for(let i = 0; i < overpassMirrors.length; i++){
-    const endpoint = overpassMirrors[i];
-    const host = new URL(endpoint).hostname;
-    statusEl.textContent = `Łączę z serwerem ${i+1}/${overpassMirrors.length} (${host})…`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 40000);
-    try {
-      const resp = await fetch(endpoint, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
-        body: 'data=' + encodeURIComponent(query),
-        signal: controller.signal
-      });
-      const text = await resp.text();
-      if(!resp.ok){
-        const brief = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
-        throw new Error(`HTTP ${resp.status} (${host})${brief ? ': ' + brief : ''}`);
-      }
-      return parseOverpassResponse(text);
-    } catch(err){
-      lastErr = err;
-      console.warn(`Overpass mirror failed (${host}):`, err);
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  throw lastErr || new Error('Wszystkie serwery Overpass niedostępne');
-}
-
-async function snapStationsToOSM(){
-  const btn = document.getElementById('osmSnapBtn');
-  const status = document.getElementById('osmStatus');
-  btn.disabled = true;
-  try {
-    const query = '[out:json][timeout:35];(node["railway"="station"]["name"](49.0,14.0,55.0,24.5);node["railway"="halt"]["name"](49.0,14.0,55.0,24.5);node["disused:railway"="station"]["name"](49.0,14.0,55.0,24.5);node["disused:railway"="halt"]["name"](49.0,14.0,55.0,24.5););out body;';
-    const osmStations = await fetchOverpassWithFallback(query, status);
-
-    const osmByName = new Map();
-    osmStations.forEach(st => {
-      const n = normName(st.name);
-      if(!osmByName.has(n)) osmByName.set(n, []);
-      osmByName.get(n).push(st);
-    });
-
-    const entries = collectAllStationEntries();
-    const newCoordsByKey = {};
-    const unmatched = [];
-
-    entries.forEach(e => {
-      const aliasesNorm = getAliases(e.name).map(normName);
-      let best = null, bestScore = Infinity;
-      aliasesNorm.forEach((an, aliasIdx) => {
-        (osmByName.get(an) || []).forEach(st => {
-          const dist = haversineKm(e.lat, e.lng, st.lat, st.lng);
-          if(dist > 15) return;
-          const score = dist + (st.disused ? 1.5 : 0) + (st.railway === 'station' ? 0 : 0.08) + aliasIdx * 0.05;
-          if(score < bestScore){ bestScore = score; best = st; }
-        });
-      });
-      if(best) newCoordsByKey[e.key] = [best.lat, best.lng];
-      else unmatched.push(e.name);
-    });
-
-    applyStationCoords(newCoordsByKey);
-    try { localStorage.setItem(OSM_CACHE_KEY, JSON.stringify(newCoordsByKey)); } catch(e){}
-
-    const matchedCount = Object.keys(newCoordsByKey).length;
-    status.textContent = `Dopasowano: ${matchedCount}/${entries.length} stacji OSM` + (unmatched.length ? ` (brak: ${unmatched.length} — F12)` : '');
-    if(unmatched.length) console.info('Stacje niedopasowane w OSM:', unmatched);
-  } catch(err){
-    console.warn('Overpass API error:', err);
-    status.textContent = `Błąd: ${err?.message || 'brak połączenia'}`;
-  } finally {
-    btn.disabled = false;
-  }
-}
 
 // Kontury województw
 const wojLayers={};
@@ -1036,7 +829,7 @@ wojewodztwaData.forEach((woj)=>{
   const btn=document.createElement('button'); btn.className='woj-btn'; btn.dataset.woj=woj.name;
   const list = stationsByWoj[woj.name] || [];
   const hasStations = list.length>0;
-  const badgeText = hasStations ? `${list.length}` : (woj.name==="Mazowieckie" ? "KM" : "0");
+  const badgeText = hasStations ? `${list.length}` : "0";
   btn.innerHTML=`<div class="left"><div class="woj-dot"></div><span>${woj.name}</span></div><div class="right"><span class="badge">${badgeText}</span><span class="chevron">▼</span></div>`;
   item.appendChild(btn);
 
@@ -1186,7 +979,6 @@ honBtn.onclick = () => {
 };
 wojListContainer.appendChild(honItem);
 
-loadCachedOSMCoords();
 loadContours();
 setTimeout(()=>{map.invalidateSize();},400);
 </script>
