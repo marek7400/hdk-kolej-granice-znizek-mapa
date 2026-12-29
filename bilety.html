@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gdzie kupić bilet na pociąg? — Polska (grudzień 2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f4efe3;
+      --surface: #fffdf6;
+      --ink: #17202b;
+      --muted: #5d665f;
+      --line: #d8cfb8;
+      --red: #c9331f;
+      --amber: #e8a317;
+      --teal: #0f6b5c;
+      --navy: #17365d;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Archivo, system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; }
+
+    .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+    .page-root {
+      min-height: 100vh;
+      overflow-x: clip;
+      padding-top: env(safe-area-inset-top, 0px);
+      background: var(--paper);
+    }
+
+    .container {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 0 1rem 4rem;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 4px solid var(--ink);
+      padding: 1.5rem 0 1rem;
+    }
+
+    .eyebrow {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--red);
+    }
+
+    .title {
+      margin: 0.25rem 0 0;
+      font-size: clamp(1.9rem, 6vw, 3.4rem);
+      font-weight: 900;
+      line-height: 1.02;
+    }
+
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-radius: 9999px;
+      border: 2px solid var(--ink);
+      background: var(--amber);
+      padding: 0.5rem 1rem;
+      font-weight: 800;
+    }
+
+    /* Verdict */
+    .verdict {
+      margin-top: 1.5rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .verdict-main {
+      border-radius: 1rem;
+      border: 2px solid var(--ink);
+      background: var(--navy);
+      color: #fff;
+      padding: 1.25rem;
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .verdict-label {
+      margin: 0;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+    }
+
+    .verdict-lead {
+      margin: 0.5rem 0 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.375;
+    }
+
+    .text-amber { color: var(--amber); }
+
+    .verdict-sub {
+      margin: 0.75rem 0 0;
+      font-size: 0.875rem;
+      line-height: 1.625;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .quick-card {
+      border-radius: 1rem;
+      border: 2px solid var(--ink);
+      background: var(--surface);
+      padding: 1.25rem;
+    }
+
+    .quick-title {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+    }
+
+    .quick-list {
+      margin: 0.75rem 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      line-height: 1.625;
+    }
+
+    /* Search & Filters */
+    .controls { margin-top: 2rem; }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-radius: 0.75rem;
+      border: 2px solid var(--ink);
+      background: var(--surface);
+      padding: 0.75rem 1rem;
+    }
+
+    .search-box input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .search-box input::placeholder { color: var(--muted); }
+
+    .clear-btn {
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 9999px;
+      background: var(--ink);
+      color: #fff;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+
+    .filters {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      border-radius: 9999px;
+      border: 2px solid var(--ink);
+      background: var(--surface);
+      padding: 0.375rem 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .filter-btn.is-all-active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .filter-btn.is-carrier-active {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .sel-note {
+      margin: 0.75rem 0 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .link-btn {
+      border: 0;
+      background: none;
+      padding: 0;
+      text-decoration: underline;
+    }
+
+    /* Tabs */
+    .tabs {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-radius: 0.75rem 0.75rem 0 0;
+      border: 2px solid var(--ink);
+      border-bottom: 0;
+      background: var(--surface);
+      color: var(--muted);
+      padding: 0.625rem 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 800;
+    }
+
+    .tab-btn.is-active {
+      background: var(--amber);
+      color: var(--ink);
+    }
+
+    /* Panel & Tables */
+    .panel {
+      border-radius: 0 1rem 1rem 1rem;
+      border: 2px solid var(--ink);
+      background: var(--surface);
+      box-shadow: 6px 6px 0 var(--line);
+      overflow: hidden;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    .tbl-apps { min-width: 720px; }
+    .tbl-own { min-width: 640px; }
+    .tbl-carriers { min-width: 720px; }
+    .tbl-matrix { min-width: 760px; text-align: center; }
+    .tbl-donors { min-width: 980px; }
+
+    a.carrier-link {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: var(--amber);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 3px;
+    }
+    a.carrier-link:hover { color: var(--red); }
+    .site-link { margin-top: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+    .site-link a { color: var(--navy); }
+    .site-link a:hover { color: var(--red); }
+    .matrix-legend a { color: var(--navy); font-weight: 700; }
+
+    .badge {
+      display: inline-block;
+      border: 2px solid var(--ink);
+      border-radius: 9999px;
+      padding: 0.125rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    .badge-both { background: #bfe3d8; }
+    .badge-app { background: var(--amber); }
+    .badge-none { background: #f3c6bd; }
+    .badge-free { background: #c9d8ef; }
+    .badge-soon { background: #fff; }
+
+    .donor-intro {
+      padding: 1rem;
+      border-bottom: 2px solid var(--line);
+      line-height: 1.625;
+      font-size: 0.9375rem;
+    }
+    .donor-intro p { margin: 0.5rem 0; }
+    .donor-intro p:first-child { margin-top: 0; }
+    .donor-src {
+      margin: 0;
+      border-top: 1px solid var(--line);
+      padding: 1rem;
+      font-size: 0.8125rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .donor-src a { color: var(--navy); font-weight: 700; }
+
+    thead tr {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    thead.navy tr { background: var(--navy); }
+
+    th, td {
+      padding: 0.75rem;
+      vertical-align: top;
+    }
+
+    .tbl-matrix th, .tbl-matrix td {
+      padding: 0.5rem;
+      vertical-align: middle;
+    }
+
+    .tbl-matrix th:first-child,
+    .tbl-matrix td:first-child {
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    tbody tr.alt { background: var(--paper); }
+
+    .app-name { font-size: 1rem; font-weight: 900; }
+    .app-note { margin-top: 0.25rem; color: var(--muted); }
+
+    .count-pill {
+      display: inline-block;
+      border-radius: 0.5rem;
+      background: var(--amber);
+      padding: 0.25rem 0.625rem;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .count-sub {
+      margin-top: 0.25rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .carrier-chip {
+      display: inline-block;
+      margin: 0 0.375rem 0.375rem 0;
+      border-radius: 9999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 0.125rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .carrier-chip.is-active {
+      border-color: var(--red);
+      background: var(--red);
+      color: #fff;
+    }
+
+    .col-extra { max-width: 260px; line-height: 1.625; color: var(--muted); }
+    .col-note { max-width: 300px; line-height: 1.625; color: var(--muted); }
+    .empty-cell { padding: 1.5rem; text-align: center; font-weight: 600; }
+    .fw-black { font-weight: 900; }
+    .fw-semi { font-weight: 600; }
+    .leading-relaxed { line-height: 1.625; }
+    .text-red { color: var(--red); }
+    .text-teal { color: var(--teal); }
+    .text-navy { color: var(--navy); }
+    .text-muted { color: var(--muted); }
+    .text-line { color: var(--line); }
+
+    .matrix-head-btn {
+      border: 0;
+      background: none;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0;
+      text-underline-offset: 2px;
+    }
+
+    .matrix-head-btn:hover { text-decoration: underline; }
+    .matrix-col-hl { background: rgba(232, 163, 23, 0.4); }
+    .matrix-ztm { font-size: 10px; font-weight: 700; color: var(--navy); }
+    .matrix-count { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+
+    .matrix-legend {
+      margin: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      border-top: 1px solid var(--line);
+      padding: 1rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Info cards */
+    .info-wrap { padding: 1rem; }
+    .info-grid { display: grid; gap: 1rem; }
+    .info-card {
+      border-radius: 1rem;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      padding: 1.25rem;
+    }
+    .info-title {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.125rem;
+      font-weight: 900;
+    }
+    .info-list {
+      margin: 0.75rem 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      font-size: 0.875rem;
+      line-height: 1.625;
+    }
+    .info-list li {
+      border-left: 4px solid var(--ink);
+      padding-left: 0.75rem;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 2.5rem;
+      border-top: 2px solid var(--line);
+      padding-top: 1rem;
+      font-size: 0.875rem;
+      line-height: 1.625;
+      color: var(--muted);
+    }
+    .footer p { margin: 0; }
+
+    .icon {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 0 1.5rem 4rem; }
+      .verdict-lead { font-size: 1.5rem; }
+      .tab-btn { padding: 0.625rem 1rem; font-size: 1rem; }
+      .info-wrap { padding: 1.25rem; }
+    }
+
+    @media (min-width: 768px) {
+      .verdict { grid-template-columns: 1.5fr 1fr; }
+    }
+
+    @media (min-width: 1024px) {
+      .info-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-root">
+    <div class="container">
+      <header class="header">
+        <div>
+          <p class="eyebrow mono">Polska · bilety kolejowe · stan: grudzień 2026</p>
+          <h1 class="title">Gdzie kupić bilet<br />na pociąg?</h1>
+        </div>
+        <div class="stat-badge">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></svg>
+          14 przewoźników · 8 aplikacji uniwersalnych
+        </div>
+      </header>
+
+      <section class="verdict">
+        <div class="verdict-main">
+          <p class="verdict-label mono">Werdykt</p>
+          <p class="verdict-lead">
+            Żadna jedna aplikacja nie sprzedaje biletów wszystkich przewoźników w Polsce. Najbliżej jest <span class="text-amber">KOLEO (12 z 14)</span> — brakuje SKM Warszawa i WKD.
+          </p>
+          <p class="verdict-sub">
+            SKM Warszawa jeździ na bilecie ZTM, a WKD ma własną taryfę strefową. Dlatego w praktyce: KOLEO na kolej „właściwą”, a w Warszawie dokładka w postaci aplikacji z biletem ZTM lub Skycash Transport.
+          </p>
+        </div>
+        <div class="quick-card">
+          <p class="quick-title">
+            <svg class="icon text-red" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+            Szybki wybór
+          </p>
+          <ul class="quick-list">
+            <li><b>Cała Polska:</b> KOLEO</li>
+            <li><b>Warszawa + WKD:</b> Skycash Transport</li>
+            <li><b>Pociąg + autobus:</b> e-podróżnik</li>
+            <li><b>Zagranica:</b> EuroPodróże</li>
+            <li><b>Śląsk taniej o 10%:</b> Kaeśka</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="controls">
+        <label class="search-box">
+          <svg class="icon text-muted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" type="text" placeholder="Szukaj aplikacji lub przewoźnika, np. Arriva, mPay, krwiodawcy…" />
+          <button id="clearSearch" type="button" class="clear-btn hidden">Wyczyść</button>
+        </label>
+
+        <div id="carrierFilters" class="filters" aria-label="Filtruj po przewoźniku"></div>
+        <p id="selectedNote" class="sel-note hidden"></p>
+      </section>
+
+      <nav id="tabsNav" class="tabs" aria-label="Zakładki"></nav>
+      <section id="panel" class="panel" aria-label="Uniwersalne"></section>
+
+      <footer class="footer">
+        <p>Stan na grudzień 2026, na podstawie opisów aplikacji (Google Play / App Store) oraz komunikatów przewoźników i organizatorów transportu (m.in. Koleje Śląskie, WKD, Transport GZM, Warszawa 19115, Rynek Kolejowy). Zakres sprzedaży w aplikacjach zmienia się — przed zakupem sprawdź przewoźnika w wybranej aplikacji, zwłaszcza przy biletach okresowych i wspólnych. Zakładka „Krwiodawcy” na podstawie warunków ofert przewoźników oraz zestawienia krwiodawcy.org (aktualizacja 27.12.2026); oferty oznaczone „od 1.01.2027” w dniu publikacji jeszcze nie obowiązywały.</p>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const ICONS = {
+      layoutGrid: (s = 18) => `<svg class="icon" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>`,
+      building2: (s = 18) => `<svg class="icon" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>`,
+      arrowLeftRight: (s = 18) => `<svg class="icon" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>`,
+      grid3x3: (s = 18) => `<svg class="icon" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>`,
+      bookOpen: (s = 18) => `<svg class="icon" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>`,
+      alertTriangle: (s = 20, color = "") => `<svg class="icon" style="${color ? `color:${color}` : ""}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`,
+      badgePercent: (s = 20, color = "") => `<svg class="icon" style="${color ? `color:${color}` : ""}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m15 9-6 6"/><path d="M9 9h.01"/><path d="M15 15h.01"/></svg>`,
+      calendarClock: (s = 20, color = "") => `<svg class="icon" style="${color ? `color:${color}` : ""}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><path d="M17.5 17.5 16 16.3V14"/><circle cx="16" cy="16" r="6"/></svg>`,
+      droplet: (s = 18) => `<svg class="icon" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>`,
+      check: () => `<svg class="icon text-teal" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`,
+      minus: () => `<svg class="icon text-line" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>`,
+      info: () => `<svg class="icon" style="margin-top:2px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`,
+    };
+
+    const CARRIERS = [
+      { id: "ic", name: "PKP Intercity", short: "IC", url: "https://www.intercity.pl", site: "intercity.pl" },
+      { id: "pr", name: "Polregio", short: "PR", url: "https://polregio.pl", site: "polregio.pl" },
+      { id: "km", name: "Koleje Mazowieckie", short: "KM", url: "https://www.mazowieckie.com.pl", site: "mazowieckie.com.pl" },
+      { id: "kd", name: "Koleje Dolnośląskie", short: "KD", url: "https://kolejedolnoslaskie.pl", site: "kolejedolnoslaskie.pl" },
+      { id: "kw", name: "Koleje Wielkopolskie", short: "KW", url: "https://koleje-wielkopolskie.com.pl", site: "koleje-wielkopolskie.com.pl" },
+      { id: "kmal", name: "Koleje Małopolskie", short: "KMał", url: "https://www.kolejemalopolskie.com.pl", site: "kolejemalopolskie.com.pl" },
+      { id: "ks", name: "Koleje Śląskie", short: "KŚ", url: "https://www.kolejeslaskie.pl", site: "kolejeslaskie.pl" },
+      { id: "lka", name: "Łódzka Kolej Aglomeracyjna", short: "ŁKA", url: "https://lka.lodzkie.pl", site: "lka.lodzkie.pl" },
+      { id: "skmt", name: "PKP SKM w Trójmieście", short: "SKM-T", url: "https://www.skm.pkp.pl", site: "skm.pkp.pl" },
+      { id: "arr", name: "Arriva RP", short: "ARR", url: "https://arriva.pl", site: "arriva.pl" },
+      { id: "leo", name: "Leo Express", short: "LEO", url: "https://www.leoexpress.com/pl", site: "leoexpress.com/pl" },
+      { id: "rj", name: "RegioJet", short: "RJ", url: "https://regiojet.pl", site: "regiojet.pl" },
+      { id: "skmw", name: "SKM Warszawa", short: "SKM-W", url: "https://www.skm.warszawa.pl", site: "skm.warszawa.pl" },
+      { id: "wkd", name: "Warszawska Kolej Dojazdowa", short: "WKD", url: "https://www.wkd.com.pl", site: "wkd.com.pl" },
+    ];
+
+    const UNIVERSAL = [
+      { name: "KOLEO", carriers: ["ic","pr","km","kd","kw","kmal","ks","lka","skmt","arr","leo","rj"], note: "Najszerszy zasięg kolejowy. Brak SKM Warszawa i WKD.", extra: "Bez prowizji, bilet offline i kopia na e-mail (opis w Google Play)." },
+      { name: "Skycash Transport", carriers: ["ic","pr","km","kd","kw","kmal","ks","lka","skmt","arr","wkd"], note: "Dawniej SkyCash. Jedyna z tej listy z biletem WKD.", extra: "Dodatkowo bilet ZTM Warszawa ważny w SKM Warszawa; też komunikacja miejska i autostrady." },
+      { name: "BILKOM / PKP.appka", carriers: ["ic","pr","km","kd","kw","kmal","ks","lka","skmt","arr"], note: "PKP.appka działa na koncie i systemie Bilkom.", extra: "KD w Bilkomie od 1.06.2023 (Wspólny Bilet), KM od grudnia 2024." },
+      { name: "e-podróżnik", carriers: ["ic","pr","km","kd","kw","kmal","ks","lka","arr"], note: "Bez SKM Trójmiasto, za to z autobusami.", extra: "Jeden bilet na trasę pociąg + autobus, bilety okresowe, kontrola offline." },
+      { name: "Jakdojade", carriers: ["ic","pr","km","kd","kw","kmal","ks","skmt"], note: "Kolej plus komunikacja miejska w jednym miejscu.", extra: "W Warszawie bilet ZTM kupiony w aplikacji działa też w SKM Warszawa." },
+      { name: "mPay", carriers: ["ic","pr","km","kw","kmal","ks","lka"], note: "Szeroki zestaw regionalny, bez KD i SKM Trójmiasto.", extra: "Uwaga: sprzedaż biletów WKD w mPay zakończono 8.12.2025 — bilety z mPay nie są honorowane w WKD." },
+      { name: "Koleje Bilety", carriers: ["ic","pr","kd","kmal","ks","lka"], note: "Aplikacja Teroplan S.A. (aktualizacja: luty 2025).", extra: "Węższy wybór — sprawdź przewoźnika przed planowaniem podróży." },
+      { name: "EuroPodróże", carriers: ["ic","pr","kw","rj"], note: "Z polskich przewoźników tylko ci czterej.", extra: "Za to 23 przewoźników kolejowych w 16 krajach, m.in. Deutsche Bahn i ÖBB." },
+    ];
+
+    const OWN = [
+      { carrier: "ic", own: "PKP INTERCITY", note: "Własna aplikacja przewoźnika dalekobieżnego." },
+      { carrier: "pr", own: "mPOLREGIO · iMKA · System FALA · Transport GZM", note: "iMKA w Małopolsce, FALA w Pomorskiem, Metrobilet GZM na terenie metropolii." },
+      { carrier: "km", own: "Koleje Mazowieckie", note: "Własna aplikacja; bilet ZTM działa w pociągach KM w granicach taryfy ZTM." },
+      { carrier: "kd", own: "— brak aplikacji biletowej", note: "KD Go! pokazuje tylko położenie pociągów na żywo, nie sprzedaje biletów." },
+      { carrier: "kw", own: "KW apka", note: "Własna aplikacja Kolei Wielkopolskich." },
+      { carrier: "kmal", own: "iMKA", note: "Brak osobnej aplikacji przewoźnika — rolę pełni regionalna iMKA." },
+      { carrier: "ks", own: "Kaeśka · Transport GZM", note: "Kaeśka od 1.01.2025; bilet w aplikacji 10% taniej. Metrobilet GZM: 24 h i 30 dni." },
+      { carrier: "lka", own: "— brak (Infoportal ŁK)", note: "Nowa aplikacja eŁKA zapowiadana na I kwartał 2027: wyszukiwanie, zakup, bilet QR." },
+      { carrier: "skmt", own: "System FALA", note: "Bilety SKM i Polregio w Taryfie Pomorskiej w całym województwie." },
+      { carrier: "arr", own: "— brak własnej aplikacji biletowej", note: "Kupuj w aplikacjach uniwersalnych z zakładki „Uniwersalne”." },
+      { carrier: "leo", own: "Leo Express", note: "Własna aplikacja; krajowe połączenie Warszawa–Kraków od 1.03.2026." },
+      { carrier: "rj", own: "RegioJet", note: "Krajowe przewozy w Polsce zakończone 3.05.2026; zostały połączenia międzynarodowe (Praga–Warszawa, Praga–Przemyśl przez Kraków)." },
+      { carrier: "skmw", own: "— brak; bilet ZTM Warszawa", note: "SKM jeździ na bilecie ZTM: m.in. Skycash Transport, Jakdojade, mPay, mobiWAWA (bilety długookresowe, wymagane konto ze zdjęciem)." },
+      { carrier: "wkd", own: "Własna taryfa strefowa WKD", note: "Z uniwersalnych: Skycash Transport. mPay już nie działa (od 8.12.2025)." },
+    ];
+
+    const INFO = [
+      {
+        icon: "alertTriangle",
+        color: "var(--red)",
+        title: "Pułapki, które kosztują mandat",
+        items: [
+          "SKM Warszawa nie ma biletu kolejowego — obowiązuje bilet ZTM Warszawa. Szukanie jej w KOLEO nic nie da.",
+          "Bilet ZTM z aplikacji kasuje się skanowaniem kodu QR z naklejki — w pociągach SKM, KM i WKD naklejka jest w górnej części pojazdu, naprzeciw drzwi.",
+          "Wspólny bilet ZTM / KM / WKD występuje w wariantach: dobowy, 3-dniowy i weekendowy.",
+          "Bilety WKD kupione w mPay nie są honorowane od 8 grudnia 2025 r.",
+          "KD Go! i Infoportal ŁK to nie sklepy z biletami — KD Go! pokazuje położenie pociągów, ŁKA nie ma jeszcze aplikacji biletowej.",
+        ],
+      },
+      {
+        icon: "badgePercent",
+        color: "var(--teal)",
+        title: "Rabaty i wygoda",
+        items: [
+          "Kaeśka (Koleje Śląskie): bilet kupiony w aplikacji 10% taniej niż w innych kanałach.",
+          "KOLEO: zakup bez dodatkowych opłat i prowizji, bilet dostępny offline, kopia wysyłana na e-mail.",
+          "e-podróżnik: jeden bilet na całą trasę, także z przesiadką pociąg ↔ autobus; bilety miesięczne i okresowe; okazywanie bez internetu.",
+          "Metrobilet GZM: autobusy, tramwaje i trolejbusy Transportu GZM oraz pociągi KŚ i Polregio na terenie metropolii — 24 godziny lub 30 dni.",
+          "iMKA: kolej (KMał i Polregio), komunikacja miejska m.in. w Krakowie, Tarnowie i Zakopanem oraz Autobusowe Linie Dowozowe — bilety jednorazowe i okresowe.",
+          "System FALA: bilety kolejowe SKM i Polregio w Taryfie Pomorskiej oraz miejskie m.in. w Trójmieście, Słupsku i Lęborku.",
+        ],
+      },
+      {
+        icon: "calendarClock",
+        color: "var(--navy)",
+        title: "Zmiany 2025–2027",
+        items: [
+          "1.01.2025 — start aplikacji Kaeśka Kolei Śląskich.",
+          "SkyCash zmienił nazwę na Skycash Transport (bilety miejskie, kolej, autostrady).",
+          "8.12.2025 — koniec sprzedaży biletów WKD przez mPay.",
+          "1.03.2026 — Leo Express uruchomił krajowe połączenie Warszawa–Kraków (też w rozkładzie od 13.12.2026).",
+          "3.05.2026 — RegioJet zakończył krajowe przewozy w Polsce; międzynarodowe do Pragi zostały.",
+          "I kwartał 2027 — zapowiadana eŁKA Łódzkiej Kolei Aglomeracyjnej (zakup i bilet QR).",
+          "1.01.2027 — bilety dla Zasłużonych Honorowych Dawców Krwi (zwykle 1 zł / 10 zł) startują w KM, WKD, Kolejach Wielkopolskich i Polregio w lubelskiem. Szczegóły i kanały zakupu w zakładce „Krwiodawcy”.",
+        ],
+      },
+    ];
+
+    const DONORS = [
+      { carrier: "ic", badge: "brak oferty", cls: "badge-none",
+        offer: "Brak ulgi dla krwiodawców. Dawna ulga 33% (min. 3 donacje w czasie epidemii COVID-19) obowiązywała tylko do 30.06.2023.",
+        channel: "Ani w aplikacji PKP INTERCITY, ani na intercity.pl nie kupisz biletu „dla krwiodawcy” — zostaje bilet normalny albo inna ulga, jeśli Ci przysługuje (np. senior 30%).",
+        note: "Na liście ulg PKP Intercity nie ma ZHDK ani HDK-ZdZN." },
+      { carrier: "pr", badge: "aplikacja + www*", cls: "badge-both",
+        offer: "Oferty regionalne, zwykle dobowy 1 zł i miesięczny imienny 10 zł: lubuskie (od 3.08.2026), łódzkie, małopolskie, opolskie, podkarpackie (jednorazowy 1 zł), świętokrzyskie (od 1.04.2026), warmińsko-mazurskie; podlaskie tylko 30% na bilet jednorazowy; lubelskie od 1.01.2027. Uprawnieni: ZHDK I st. i HDK-ZdZN.",
+        channel: "W aplikacji mPOLREGIO oraz na bilety.polregio.pl, a także w kasie i u obsługi pociągu. *Kanały zależą od województwa: oferta lubuska na stronie Polregio wymienia kasę, mPOLREGIO i obsługę pociągu (bez www), świętokrzyska także bilety.polregio.pl — sprawdź stronę swojej oferty.",
+        note: "Dodatkowo honorowanie ulg miejskich: Wrocław (bezpłatnie na legitymacji, stacje „Wrocław” + Iwiny), Łódź (bezpłatnie w granicach miasta), Poznań (uprawnienie zapisane w PEKA). Bilet małopolski honorowany też w KMał i KŚ." },
+      { carrier: "km", badge: "od 1.01.2027: oba", cls: "badge-soon",
+        offer: "Do końca 2026 bezpłatnie tylko w I i II strefie ZTM (Wspólny Bilet ZTM-KM-WKD) na legitymację ZHDK I st. Od 1.01.2027 „KM dla Zasłużonych Honorowych Dawców Krwi”: jednorazowy „tam” 1 zł, odcinkowy miesięczny imienny 10 zł (do 200 km), wszystkie pociągi KM poza komercyjnymi i ZKA poza odcinkiem Modlin – Lotnisko Modlin.",
+        channel: "Od 2027 jednorazowy kupisz w kasie, automacie, przez internet w Systemie IKM (www), w aplikacji Koleje Mazowieckie i w kanałach partnerskich, a w dniu wyjazdu też u obsługi pociągu. Miesięczny: kasa, biletomat albo aplikacja KM — warunki nie wymieniają IKM.",
+        note: "ZHDK I st. lub HDK-ZdZN + dokument tożsamości (może być mObywatel). Bilet nie działa u innych przewoźników." },
+      { carrier: "kd", badge: "bez biletu (Wrocław)", cls: "badge-free",
+        offer: "Brak oferty wojewódzkiej 1 zł / 10 zł. Tylko Aglomeracja Wrocławska: bezpłatnie pociągami KD (i Polregio) między stacjami z nazwą „Wrocław” oraz przystankiem Iwiny.",
+        channel: "Nie kupujesz biletu — ani w aplikacji, ani na www. Jedziesz na legitymacji ZHDK I st. lub HDK-ZdZN z dokumentem tożsamości (honorowanie uprawnień Urbancard).",
+        note: "Poza Wrocławiem i Iwinami obowiązuje normalna taryfa KD." },
+      { carrier: "kw", badge: "od 1.01.2027", cls: "badge-soon",
+        offer: "Do końca 2026 tylko Poznań: uprawnienie ZHDK I st. / HDK-ZdZN zapisane w systemie PEKA (karta lub aplikacja PEKA, zapis w POK ZTM) działa też w KW i Polregio na stacjach z nazwą Poznań oraz Kiekrz. Od 1.01.2027 „Wielkopolski bilet dla Zasłużonych Honorowych Dawców Krwi oraz Zasłużonych Dawców Przeszczepu”: strefowy dobowy 1 zł i strefowy miesięczny imienny 10 zł, pociągi KW i Polregio w granicach oferty.",
+        channel: "Komunikat KW i Urzędu Marszałkowskiego nie wymienia jeszcze kanałów sprzedaży nowej oferty — sprawdź zakładkę „Oferty specjalne” na koleje-wielkopolskie.com.pl bliżej 1.01.2027. Zwykłe bilety KW kupisz m.in. w KW apce i przez internet (KOLEO, e-podróżnik), ale dostępność biletu dla krwiodawców w tych kanałach nie jest jeszcze potwierdzona.",
+        note: "Legitymacja + dokument tożsamości ze zdjęciem albo mObywatel." },
+      { carrier: "kmal", badge: "aplikacja + www", cls: "badge-both",
+        offer: "„Małopolski bilet dla Zasłużonych Honorowych Dawców Krwi”: dobowy 1 zł, sieciowy miesięczny imienny 10 zł. ZHDK I st. i HDK-ZdZN. Honorowany w pociągach REGIO Polregio, a na obszarze oferty także w pociągach osobowych Kolei Śląskich.",
+        channel: "Oba: system MKA przez internet (mka.malopolska.pl) i aplikacja iMKA. Ponadto wyznaczone kasy, wybrane automaty, obsługa pociągu oraz wybrane internetowe i elektroniczne kanały sprzedaży (regulaminy na stronie przewoźnika, m.in. KOLEO, e-podróżnik, Bilkom, Jakdojade).",
+        note: "Legitymacja + dokument tożsamości; tożsamość można potwierdzić w mObywatelu." },
+      { carrier: "ks", badge: "aplikacja + www", cls: "badge-both",
+        offer: "Tylko HDK-ZdZN (20 l) — samo ZHDK I st. nie wystarczy. Sieciowy imienny dobowy 1 zł (24 h) i miesięczny 10 zł, wszystkie pociągi KŚ poza komercyjnymi; honorowanie na wybranych odcinkach w Polregio i KMał (m.in. Katowice – Kraków Płaszów oraz w stronę Zakopanego).",
+        channel: "Oba: aplikacja Kaeśka i internetowy e-KŚ, a także punkty odprawy i obsługa pociągu. W kanałach online nie wybierasz ulgi, tylko właściwy rodzaj biletu okresowego/sieciowego.",
+        note: "Przedsprzedaż do 14 dni w kasach i online. Legitymacja HDK-ZdZN + dokument tożsamości." },
+      { carrier: "lka", badge: "tylko kanały partnerskie", cls: "badge-app",
+        offer: "„Bilet ŁKA dla Zasłużonych Honorowych Dawców Krwi”: dobowy 1 zł, sieciowy miesięczny imienny 10 zł, pociągi ŁKA i ŁKA Sprinter. ZHDK I st. i HDK-ZdZN. W granicach Łodzi (Łódź Lublinek, Radogoszcz Zachód/Wschód, Andrzejów) bezpłatnie na legitymacji, także w Polregio.",
+        channel: "ŁKA nie ma własnej aplikacji biletowej ani własnego sklepu www. Warunki oferty: elektroniczne kanały sprzedaży, tj. sklepy internetowe i aplikacje partnerskie (sprawdź, czy dany kanał pokazuje bilet 1 zł / 10 zł), z 30-dniową przedsprzedażą; ponadto kasa, biletomat stacjonarny, obsługa pociągu (tylko na dzień zakupu) i biletomat mobilny (tylko dobowy).",
+        note: "Legitymacja + dokument tożsamości." },
+      { carrier: "skmt", badge: "brak oferty", cls: "badge-none",
+        offer: "Brak biletu dla krwiodawców w Taryfie Pomorskiej. Dawna ulga covidowa 33% wygasła 30.06.2023.",
+        channel: "Ani w systemie FALA (aplikacja i portal), ani na skm.pkp.pl nie kupisz biletu „dla krwiodawcy” — bilet normalny albo inna ulga ustawowa/handlowa.",
+        note: "Ewentualne ulgi komunikacji miejskiej Trójmiasta nie obejmują automatycznie SKM — sprawdź taryfę organizatora miejskiego." },
+      { carrier: "arr", badge: "brak oferty", cls: "badge-none",
+        offer: "Brak oferty dla krwiodawców (woj. kujawsko-pomorskie). Dawna ulga covidowa 33% wygasła 30.06.2023.",
+        channel: "Arriva nie ma własnej aplikacji ani sklepu www, a w aplikacjach uniwersalnych (KOLEO, e-podróżnik) biletu „dla krwiodawcy” nie kupisz — bilet normalny albo inna ulga.",
+        note: "" },
+      { carrier: "leo", badge: "brak oferty", cls: "badge-none",
+        offer: "Przewoźnik komercyjny — brak zniżki dla krwiodawców na połączeniach w Polsce.",
+        channel: "Ani w aplikacji Leo Express, ani na leoexpress.com/pl — tylko taryfy komercyjne przewoźnika.",
+        note: "" },
+      { carrier: "rj", badge: "brak oferty", cls: "badge-none",
+        offer: "Brak zniżki dla krwiodawców. Krajowe przewozy RegioJet w Polsce zakończono 3.05.2026; zostały połączenia międzynarodowe.",
+        channel: "Ani w aplikacji RegioJet, ani na regiojet.pl — tylko taryfy komercyjne przewoźnika.",
+        note: "" },
+      { carrier: "skmw", badge: "bez biletu (ZTM)", cls: "badge-free",
+        offer: "Bezpłatnie w I i II strefie ZTM dla ZHDK I st. (kobiety 15 l, mężczyźni 18 l). Uprawnienie działa też w KM i WKD w zakresie Wspólnego Biletu ZTM-KM-WKD.",
+        channel: "Nie kupujesz biletu — ani w aplikacji, ani na www. Okazujesz legitymację ZHDK I st. (lub odpowiedni wpis w legitymacji HDK) wraz z dokumentem tożsamości.",
+        note: "To ulga taryfy ZTM Warszawa, nie osobny bilet kolejowy SKM." },
+      { carrier: "wkd", badge: "od 1.01.2027", cls: "badge-soon",
+        offer: "Do końca 2026 bezpłatnie tylko w zakresie Wspólnego Biletu ZTM (I i II strefa) dla ZHDK I st. Od 1.01.2027 własna oferta: jednorazowy strefowy czasowy 1 zł (ważny we wszystkich trzech strefach) i odcinkowy miesięczny imienny 10 zł, wszystkie pociągi WKD z rozkładu jazdy. ZHDK I st. i HDK-ZdZN.",
+        channel: "WKD zapowiada sprzedaż „za pośrednictwem dostępnych kanałów sprzedaży, w zależności od rodzaju biletu”, bez listy kanałów. WKD nie ma własnej aplikacji ani sklepu www; bilety WKD kupuje się zwykle w kasach/automatach i w Skycash Transport, ale czy bilet dla krwiodawców pojawi się w aplikacji, potwierdź w warunkach oferty na wkd.com.pl.",
+        note: "Legitymacja + dokument tożsamości (także mObywatel)." },
+    ];
+
+    const TABS = [
+      { id: "apps", label: "Uniwersalne", icon: "layoutGrid" },
+      { id: "own", label: "Własne i regionalne", icon: "building2" },
+      { id: "carriers", label: "Przewoźnik → aplikacje", icon: "arrowLeftRight" },
+      { id: "matrix", label: "Macierz ✓ / —", icon: "grid3x3" },
+      { id: "donors", label: "Krwiodawcy", icon: "droplet" },
+      { id: "info", label: "Informacje dodatkowe", icon: "bookOpen" },
+    ];
+
+    const state = { q: "", sel: null, view: "apps" };
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[ch]));
+    const cName = (id) => (CARRIERS.find((c) => c.id === id) || {}).name || id;
+    const carrierLink = (id) => {
+      const c = CARRIERS.find((x) => x.id === id) || {};
+      if (!c.url) return esc(c.name || id);
+      return `<a class="carrier-link" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" title="Oficjalna strona: ${esc(c.name)}">${esc(c.name)}</a><div class="site-link"><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.site)} ↗</a></div>`;
+    };
+    const appsFor = (id) => UNIVERSAL.filter((a) => a.carriers.includes(id)).map((a) => a.name);
+
+    const searchInput = document.getElementById("searchInput");
+    const clearSearch = document.getElementById("clearSearch");
+    const carrierFilters = document.getElementById("carrierFilters");
+    const selectedNote = document.getElementById("selectedNote");
+    const tabsNav = document.getElementById("tabsNav");
+    const panel = document.getElementById("panel");
+
+    function renderFilters() {
+      carrierFilters.innerHTML =
+        `<button type="button" data-filter="" class="filter-btn ${!state.sel ? "is-all-active" : ""}">Wszyscy</button>` +
+        CARRIERS.map((c) =>
+          `<button type="button" data-filter="${esc(c.id)}" class="filter-btn ${state.sel === c.id ? "is-carrier-active" : ""}">${esc(c.name)}</button>`
+        ).join("");
+
+      if (state.sel) {
+        selectedNote.classList.remove("hidden");
+        selectedNote.innerHTML = `Pokazuję tylko: <b>${esc(cName(state.sel))}</b>. <button type="button" class="link-btn" data-filter="">Pokaż wszystkich</button>`;
+      } else {
+        selectedNote.classList.add("hidden");
+        selectedNote.innerHTML = "";
+      }
+    }
+
+    function renderTabs() {
+      tabsNav.innerHTML = TABS.map((t) =>
+        `<button type="button" data-tab="${t.id}" aria-pressed="${state.view === t.id}" class="tab-btn ${state.view === t.id ? "is-active" : ""}">${ICONS[t.icon](18)}${esc(t.label)}</button>`
+      ).join("");
+    }
+
+    function renderPanel() {
+      const query = state.q.trim().toLowerCase();
+      const matchCarrier = (id) => !query || cName(id).toLowerCase().includes(query);
+
+      const apps = UNIVERSAL.filter((a) =>
+        (!state.sel || a.carriers.includes(state.sel) || (state.sel === "skmw" && a.name === "Skycash Transport")) &&
+        (!query || a.name.toLowerCase().includes(query) || a.carriers.some(matchCarrier))
+      );
+
+      const own = OWN.filter((o) =>
+        (!state.sel || o.carrier === state.sel) &&
+        (!query || cName(o.carrier).toLowerCase().includes(query) || o.own.toLowerCase().includes(query))
+      );
+
+      const info = INFO.map((card) => ({
+        ...card,
+        items: query
+          ? card.items.filter((t) => t.toLowerCase().includes(query) || card.title.toLowerCase().includes(query))
+          : card.items,
+      })).filter((card) => card.items.length > 0);
+
+      const activeTab = TABS.find((t) => t.id === state.view);
+      panel.setAttribute("aria-label", activeTab.label);
+
+      if (state.view === "apps") {
+        const rows = apps.length
+          ? apps.map((a, i) => `
+              <tr class="${i % 2 ? "alt" : ""}">
+                <td>
+                  <span class="app-name">${esc(a.name)}</span>
+                  <div class="app-note">${esc(a.note)}</div>
+                </td>
+                <td>
+                  <span class="mono count-pill">${a.carriers.length}</span>
+                  <div class="mono count-sub">z 14</div>
+                </td>
+                <td class="leading-relaxed">
+                  ${a.carriers.map((id) =>
+                    `<button type="button" data-pick="${esc(id)}" class="carrier-chip ${state.sel === id ? "is-active" : ""}">${esc(cName(id))}</button>`
+                  ).join("")}
+                </td>
+                <td class="col-extra">${esc(a.extra || "")}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="4" class="empty-cell">Brak aplikacji dla tego wyboru.</td></tr>`;
+
+        panel.innerHTML = `
+          <div class="table-wrap">
+            <table class="tbl-apps">
+              <thead><tr><th>Aplikacja</th><th>Ilu przewoźników</th><th>Czyich biletów kupisz</th><th>Dodatkowo</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+      } else if (state.view === "own") {
+        const rows = own.length
+          ? own.map((o, i) => `
+              <tr class="${i % 2 ? "alt" : ""}">
+                <td class="fw-black">${carrierLink(o.carrier)}</td>
+                <td class="fw-semi">${esc(o.own)}</td>
+                <td class="leading-relaxed text-muted">${esc(o.note)}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="3" class="empty-cell">Brak wyników dla tego wyboru.</td></tr>`;
+
+        panel.innerHTML = `
+          <div class="table-wrap">
+            <table class="tbl-own">
+              <thead class="navy"><tr><th>Przewoźnik</th><th>Własna / regionalna aplikacja</th><th>Uwagi</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+      } else if (state.view === "carriers") {
+        const rows = own.length
+          ? own.map((o, i) => {
+              const uni = appsFor(o.carrier);
+              const uniHtml = uni.length
+                ? esc(uni.join(", "))
+                : `<span class="fw-black text-red">żadna — bilet kupisz inaczej (patrz obok)</span>`;
+              const extraZtm = o.carrier === "skmw" ? ` <span>+ aplikacje z biletem ZTM Warszawa</span>` : "";
+              return `
+                <tr class="${i % 2 ? "alt" : ""}">
+                  <td class="fw-black">${carrierLink(o.carrier)}</td>
+                  <td class="leading-relaxed">${uniHtml}${extraZtm}</td>
+                  <td class="fw-semi">${esc(o.own)}</td>
+                  <td class="col-note">${esc(o.note)}</td>
+                </tr>`;
+            }).join("")
+          : `<tr><td colspan="4" class="empty-cell">Brak przewoźnika dla tego wyboru.</td></tr>`;
+
+        panel.innerHTML = `
+          <div class="table-wrap">
+            <table class="tbl-carriers">
+              <thead><tr><th>Przewoźnik</th><th>Aplikacje uniwersalne</th><th>Własna albo regionalna</th><th>Uwagi</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+      } else if (state.view === "matrix") {
+        const headCols = CARRIERS.map((c) =>
+          `<th><button type="button" data-toggle="${esc(c.id)}" class="mono matrix-head-btn" title="${esc(c.name)}">${esc(c.short)}</button></th>`
+        ).join("");
+
+        const bodyRows = UNIVERSAL.map((a, i) => {
+          const cells = CARRIERS.map((c) => {
+            const has = a.carriers.includes(c.id);
+            const ztm = c.id === "skmw" && a.name === "Skycash Transport";
+            const status = has ? "tak" : ztm ? "przez bilet ZTM" : "nie";
+            const icon = has ? ICONS.check() : ztm ? `<span class="mono matrix-ztm">ZTM</span>` : ICONS.minus();
+            return `<td class="${state.sel === c.id ? "matrix-col-hl" : ""}" title="${esc(`${a.name} — ${c.name}: ${status}`)}">${icon}</td>`;
+          }).join("");
+
+          return `
+            <tr class="${i % 2 ? "alt" : ""}">
+              <td class="fw-black">${esc(a.name)} <span class="mono matrix-count">(${a.carriers.length})</span></td>
+              ${cells}
+            </tr>`;
+        }).join("");
+
+        const legend = CARRIERS.map((c) => `${esc(c.short)} = <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.name)}</a>`).join(" · ");
+
+        panel.innerHTML = `
+          <div class="table-wrap">
+            <table class="tbl-matrix">
+              <thead><tr><th>Aplikacja \\ przewoźnik</th>${headCols}</tr></thead>
+              <tbody>${bodyRows}</tbody>
+            </table>
+            <p class="matrix-legend">
+              ${ICONS.info()}
+              <span>Skróty: ${legend}. „ZTM” przy SKM Warszawa oznacza bilet ZTM Warszawa ważny w jej pociągach, a nie bilet kolejowy SKM.</span>
+            </p>
+          </div>`;
+      } else if (state.view === "donors") {
+        const donorQuery = /krwio|zhdk|hdk|dawc/.test(query);
+        const donors = DONORS.filter((d) =>
+          (!state.sel || d.carrier === state.sel) &&
+          (!query || donorQuery || cName(d.carrier).toLowerCase().includes(query) ||
+            (d.badge + " " + d.offer + " " + d.channel + " " + d.note).toLowerCase().includes(query))
+        );
+        const rows = donors.length
+          ? donors.map((d, i) => `
+              <tr class="${i % 2 ? "alt" : ""}">
+                <td class="fw-black">${carrierLink(d.carrier)}</td>
+                <td><span class="badge ${esc(d.cls)}">${esc(d.badge)}</span></td>
+                <td class="leading-relaxed">${esc(d.offer)}</td>
+                <td class="leading-relaxed">${esc(d.channel)}</td>
+                <td class="col-note">${esc(d.note)}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="5" class="empty-cell">Brak wyników dla tego wyboru.</td></tr>`;
+
+        panel.innerHTML = `
+          <div class="donor-intro">
+            <p><b>Nie ma ogólnopolskiej ulgi kolejowej dla krwiodawców.</b> Oferty są regionalne i zwykle tylko dla <b>Zasłużonych Honorowych Dawców Krwi I stopnia</b> (kobiety 15 l, mężczyźni 18 l krwi) albo <b>Honorowych Dawców Krwi – Zasłużonych dla Zdrowia Narodu</b> (20 l). Samo bycie honorowym dawcą, np. II lub III stopnia, zwykle nie wystarcza.</p>
+            <p>Dawna ulga ustawowa <b>33%</b> po min. 3 donacjach w czasie epidemii COVID-19 skończyła się <b>30.06.2023</b> — strony opisujące ją jako aktualną są nieaktualne. Przy kontroli zawsze legitymacja + dokument tożsamości (często może być mObywatel), a bilet miesięczny jest imienny. Stan: 27.12.2026.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl-donors">
+              <thead><tr><th>Przewoźnik</th><th>Aplikacja czy www?</th><th>Oferta dla krwiodawców</th><th>Gdzie kupić bilet</th><th>Uwagi</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+          <p class="donor-src">Źródła: <a href="https://krwiodawcy.org/w-jakich-wojewodztwach-obowiazuja-ulgi-w-transporcie-kolejowym" target="_blank" rel="noopener noreferrer">krwiodawcy.org — ulgi kolejowe wg województw</a> · <a href="https://polregio.pl/pl/oferty-i-promocje/oferty-krajowe/oferty-dla-zasluzonych-honorowych-dawcow-krwi/" target="_blank" rel="noopener noreferrer">Polregio — oferty dla ZHDK</a> · <a href="https://www.mazowieckie.com.pl/pl/km-dla-hdk" target="_blank" rel="noopener noreferrer">KM dla HDK</a> · <a href="https://www.kolejeslaskie.pl/oferta/oferta-specjalna-dla-honorowych-dawcow-krwi-zasluzonych-dla-zdrowia-narodu/" target="_blank" rel="noopener noreferrer">Koleje Śląskie — oferta HDK-ZdZN</a> · <a href="https://koleje-wielkopolskie.com.pl/dla-pasazera/oferty-specjalne/wielkopolski-bilet-dla-zasluzonych-honorowych-dawcow-krwi-oraz-zasluzonych-dawcow-przeszczepu/" target="_blank" rel="noopener noreferrer">Koleje Wielkopolskie — bilet W-ZHDK+ZDP</a> · <a href="https://lka.lodzkie.pl/Oferty-specjalne-i-pozataryfowe/" target="_blank" rel="noopener noreferrer">ŁKA — oferty specjalne</a> · <a href="https://www.wtp.waw.pl/uprawnienia-do-ulg" target="_blank" rel="noopener noreferrer">WTP Warszawa — uprawnienia do ulg</a></p>`;
+      } else if (state.view === "info") {
+        const cards = info.length
+          ? `<div class="info-grid">${info.map((card) => `
+              <article class="info-card">
+                <h2 class="info-title">${ICONS[card.icon](20, card.color)}${esc(card.title)}</h2>
+                <ul class="info-list">
+                  ${card.items.map((t) => `<li style="border-color:${card.color}">${esc(t)}</li>`).join("")}
+                </ul>
+              </article>`).join("")}</div>`
+          : `<p class="empty-cell">Brak informacji dla tej frazy.</p>`;
+
+        panel.innerHTML = `<div class="info-wrap">${cards}</div>`;
+      }
+    }
+
+    function renderAll() {
+      renderFilters();
+      renderTabs();
+      renderPanel();
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      state.q = e.target.value;
+      clearSearch.classList.toggle("hidden", !state.q);
+      renderPanel();
+    });
+
+    clearSearch.addEventListener("click", () => {
+      state.q = "";
+      searchInput.value = "";
+      clearSearch.classList.add("hidden");
+      renderPanel();
+      searchInput.focus();
+    });
+
+    document.addEventListener("click", (e) => {
+      const filterBtn = e.target.closest("[data-filter]");
+      if (filterBtn) {
+        const id = filterBtn.getAttribute("data-filter");
+        state.sel = !id ? null : state.sel === id ? null : id;
+        renderFilters();
+        renderPanel();
+        return;
+      }
+
+      const pickBtn = e.target.closest("[data-pick]");
+      if (pickBtn) {
+        state.sel = pickBtn.getAttribute("data-pick");
+        renderFilters();
+        renderPanel();
+        return;
+      }
+
+      const toggleBtn = e.target.closest("[data-toggle]");
+      if (toggleBtn) {
+        const id = toggleBtn.getAttribute("data-toggle");
+        state.sel = state.sel === id ? null : id;
+        renderFilters();
+        renderPanel();
+        return;
+      }
+
+      const tabBtn = e.target.closest("[data-tab]");
+      if (tabBtn) {
+        state.view = tabBtn.getAttribute("data-tab");
+        renderTabs();
+        renderPanel();
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
