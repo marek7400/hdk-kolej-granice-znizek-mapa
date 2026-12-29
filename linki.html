@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Ulgi / linki — HDK</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:#0f172a}
+  .top-buttons{position:fixed;top:8px;right:8px;z-index:1000;display:flex;gap:6px}
+  .top-btn{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #0f172a;font-size:10px;font-weight:800;letter-spacing:0.3px;line-height:1.2;text-decoration:none;white-space:nowrap;box-shadow:0 1px 4px rgba(15,23,42,0.25);transition:all 0.15s}
+  .top-btn:hover{background:#1e293b;border-color:#1e293b}
+  .top-btn.active{background:#fff;color:#0f172a}
+  .top-btn:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px 16px 28px}
+  .header{padding:2px 210px 14px 2px;border-bottom:1px solid #e2e8f0;margin-bottom:16px}
+  .header h1{font-size:20px;font-weight:800}
+  .header p{font-size:12.5px;color:#64748b;margin-top:5px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .card{display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;text-decoration:none;color:inherit;transition:all 0.15s}
+  .card:hover{border-color:#cbd5e1;box-shadow:0 4px 16px rgba(15,23,42,0.10);transform:translateY(-1px)}
+  .card:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+  .thumb{position:relative;aspect-ratio:16/10;background:#f1f5f9;border-bottom:1px solid #e2e8f0;overflow:hidden}
+  .thumb::before{content:'Ładowanie miniaturki…';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#94a3b8}
+  .thumb img,.thumb iframe{position:relative;display:block;width:100%;height:100%;border:0}
+  .thumb img{object-fit:cover;object-position:top center}
+  .thumb iframe{pointer-events:none}
+  .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .title{font-size:15px;font-weight:800;line-height:1.35}
+  .desc{font-size:12.5px;color:#475569;line-height:1.5;flex:1}
+  .url{font-size:11px;color:#2563eb;word-break:break-all;line-height:1.45}
+  @media(max-width:760px){
+    .grid{grid-template-columns:1fr}
+    .header{padding-right:2px;padding-top:30px}
+  }
+</style>
+</head>
+<body>
+<div class="top-buttons">
+  <a class="top-btn" href="index.html">MAPA</a>
+  <a class="top-btn" href="bilety.html">BILETY</a>
+  <a class="top-btn active" href="linki.html">ULGI/LINKI</a>
+</div>
+
+<div class="wrap">
+  <div class="header">
+    <h1>Ulgi / linki</h1>
+    <p>Strony o ulgach kolejowych i transporcie publicznym dla Honorowych Dawców Krwi. Kliknij kartę, aby otworzyć stronę w nowej karcie.</p>
+  </div>
+
+  <div class="grid">
+    <a class="card" href="https://sites.google.com/view/honorowidawcykrwi-kolej/" target="_blank" rel="noopener">
+      <div class="thumb">
+        <img class="thumb-img" src="https://s0.wp.com/mshots/v1/https%3A%2F%2Fsites.google.com%2Fview%2Fhonorowidawcykrwi-kolej%2F?w=800&amp;h=500" data-fallback="https://image.thum.io/get/width/800/crop/500/noanimate/https://sites.google.com/view/honorowidawcykrwi-kolej/" alt="Miniaturka strony Honorowi Dawcy Krwi — kolej" loading="lazy">
+      </div>
+      <div class="body">
+        <div class="title">Honorowi Dawcy Krwi — kolej ↗</div>
+        <div class="desc">Mini poradnik: jak kupować bilety HDK ze zniżką w aplikacjach i przez www, gdzie kończą się taryfy i dlaczego biletów nie honorują na „obcych” liniach.</div>
+        <div class="url">sites.google.com/view/honorowidawcykrwi-kolej</div>
+      </div>
+    </a>
+
+    <a class="card" href="https://krwiodawcy.org/w-jakich-wojewodztwach-obowiazuja-ulgi-w-transporcie-kolejowym" target="_blank" rel="noopener">
+      <div class="thumb">
+        <img class="thumb-img" src="https://s0.wp.com/mshots/v1/https%3A%2F%2Fkrwiodawcy.org%2Fw-jakich-wojewodztwach-obowiazuja-ulgi-w-transporcie-kolejowym?w=800&amp;h=500" data-fallback="https://image.thum.io/get/width/800/crop/500/noanimate/https://krwiodawcy.org/w-jakich-wojewodztwach-obowiazuja-ulgi-w-transporcie-kolejowym" alt="Miniaturka strony o ulgach kolejowych w województwach" loading="lazy">
+      </div>
+      <div class="body">
+        <div class="title">W jakich województwach obowiązują ulgi w transporcie kolejowym? ↗</div>
+        <div class="desc">Tabela ulg kolejowych według województw: przewoźnik, nazwa biletu, kto jest uprawniony i jaka obowiązuje taryfa.</div>
+        <div class="url">krwiodawcy.org/w-jakich-wojewodztwach-obowiazuja-ulgi-w-transporcie-kolejowym</div>
+      </div>
+    </a>
+
+    <a class="card" href="https://krwiodawcy.org/ulga/index.html" target="_blank" rel="noopener">
+      <div class="thumb">
+        <img class="thumb-img" src="https://s0.wp.com/mshots/v1/https%3A%2F%2Fkrwiodawcy.org%2Fulga%2Findex.html?w=800&amp;h=500" data-fallback="https://image.thum.io/get/width/800/crop/500/noanimate/https://krwiodawcy.org/ulga/index.html" alt="Miniaturka strony Ulgi w komunikacji dla dawców krwi" loading="lazy">
+      </div>
+      <div class="body">
+        <div class="title">Ulgi w komunikacji dla dawców krwi ↗</div>
+        <div class="desc">Interaktywna mapa województw oraz wykaz miejscowości i przewoźników z ulgami dla dawców krwi w całej Polsce.</div>
+        <div class="url">krwiodawcy.org/ulga/index.html</div>
+      </div>
+    </a>
+
+    <a class="card" href="https://www.google.com/maps/d/viewer?mid=1BW9gioYBzEpV6ltvDEPx3Ox3J-AeMgg&amp;ll=51.638212968015324%2C20.027330142046324&amp;z=7" target="_blank" rel="noopener">
+      <div class="thumb">
+        <iframe src="https://www.google.com/maps/d/embed?mid=1BW9gioYBzEpV6ltvDEPx3Ox3J-AeMgg&amp;ll=51.638212968015324%2C20.027330142046324&amp;z=7" title="Miniaturka mapy miast z bezpłatnym oraz ulgowym transportem publicznym" loading="lazy" tabindex="-1"></iframe>
+      </div>
+      <div class="body">
+        <div class="title">Miasta z bezpłatnym oraz ulgowym transportem publicznym ↗</div>
+        <div class="desc">Mapa Google My Maps: miasta z bezpłatnym i ulgowym transportem publicznym dla Zasłużonych Honorowych Krwiodawców oraz Dawców Przeszczepu.</div>
+        <div class="url">google.com/maps/d/viewer?mid=1BW9gioYBzEpV6ltvDEPx3Ox3J-AeMgg</div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<script>
+// Miniaturki mShots przy pierwszym pobraniu mogą pokazać zastępczy obraz
+// do czasu wygenerowania zrzutu strony, dlatego odświeżamy je po chwili.
+document.querySelectorAll('img.thumb-img').forEach(function(img){
+  img.addEventListener('error', function(){
+    if(img.dataset.fallback && !img.dataset.fallbackUsed){
+      img.dataset.fallbackUsed = '1';
+      img.src = img.dataset.fallback;
+    }
+  });
+  [8000, 20000].forEach(function(delay, i){
+    setTimeout(function(){
+      if(!img.dataset.fallbackUsed){
+        var u = new URL(img.src);
+        u.searchParams.set('retry', String(i + 1));
+        img.src = u.toString();
+      }
+    }, delay);
+  });
+});
+</script>
+</body>
+</html>
